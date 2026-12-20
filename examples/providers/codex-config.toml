@@ -1,0 +1,9 @@
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+writable_roots = ["./synthetic-workspace"]
+
+[mcp_servers.synthetic]
+command = "synthetic-mcp-server"
+api_key = "never-export-this-synthetic-value"

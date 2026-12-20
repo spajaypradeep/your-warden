@@ -77,3 +77,13 @@
 - Full suite: **49 passed, 1 skipped in 42.99 seconds**. The symlink skip remains visible and environment-dependent.
 - Generated a software-agency HTML report with baseline comparison, an explicit synthetic-config Markdown report, and the Northstar evidence bundle. The demo's FAIL/WARNING/UNVERIFIED states are deliberately synthetic and labelled as such.
 - Remaining scope: OS-backed separate service lifecycle, third-party runtime verification, actual client configuration adapters, package distribution with available build tooling, real pilot validation, and all production-hardening work.
+
+## Milestone 12 — Phase 6 usability and reliability
+
+- Baseline on new `codex/phase6-usability` branch: 49 passed, 1 skipped in 43.57 seconds.
+- Added a pure-Python PEP 517 backend because setuptools/PyPI were unavailable in the development venv; dependency-free local installation and installed console/module execution were validated outside the Codex temp-cache sandbox.
+- Added read-only doctor, explicit-file provider parsers/fixtures, schema versioned approval storage, atomic revocation, revocation events, API revoke endpoint, and Phase 6 docs.
+
+## Milestone 13 — Phase 6 verification
+
+- Full suite: 54 passed, 1 skipped in 64.63 seconds. Phase 6 focused tests cover revocation lifecycle/concurrency/schema events, provider parsing/redaction, unsupported extension handling, CLI doctor/help/assessment, and verification-engine revocation evidence.

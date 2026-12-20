@@ -71,7 +71,7 @@ class VerificationRun:
     configuration_fingerprint: str
     environment: Mapping[str, str]
     results: tuple[VerificationResult, ...]
-    component_version: str = "0.5.0"
+    component_version: str = "0.6.0"
 
     def as_dict(self) -> dict[str, Any]:
         return {"project_name": self.project_name, "profile": {"name": self.profile_name, "version": self.profile_version},
@@ -129,7 +129,7 @@ def _result(requirement: SecurityRequirement, state: ResultState, actual: str, m
             limitation: str = "Synthetic local verification only.", remediation: str = "Review the supporting evidence and rerun after changes.") -> VerificationResult:
     return VerificationResult(requirement.requirement_id, requirement.title, requirement.explanation, requirement.category,
                               requirement.severity, requirement.expected, actual, method, state, _sanitize(evidence), utc_now(),
-                              "profile:" + requirement.expected, "0.5.0", limitation, remediation)
+                              "profile:" + requirement.expected, "0.6.0", limitation, remediation)
 
 
 def _expect_error(action: Callable[[], Any], error_type: type[BaseException]) -> bool:
@@ -273,8 +273,16 @@ def _approval_check(requirement: SecurityRequirement, base: Path, mode: str) -> 
     return _result(requirement, ResultState.PASS if good else ResultState.FAIL, f"Approval lifecycle {mode} behaviour was {'enforced' if good else 'not enforced'}.", "integration verification", {"mode": mode, "reads_before": before, "reads_after": service.adapter.execution_counts["filesystem.read"]})
 
 
-def _approval_revocation_unverified(requirement: SecurityRequirement, _base: Path) -> VerificationResult:
-    return _result(requirement, ResultState.UNVERIFIED, "Approval revocation is not implemented by the current ApprovalStore API.", "unsupported component capability", {}, "The store supports rejection before approval, not revocation of an approved record.", "Add a request-bound, atomic approval revocation operation and its regression test.")
+def _approval_revocation(requirement: SecurityRequirement, base: Path) -> VerificationResult:
+    approvals = ApprovalStore(base / "revocation.sqlite3")
+    approval = approvals.create("requester", "git.commit", "digest", "v1")
+    approvals.approve(approval, "reviewer", "requester")
+    revoked = approvals.revoke(approval, "reviewer", "Changed project scope")
+    consumed = approvals.consume(approval, "requester", "git.commit", "digest", "v1")
+    record = approvals.list()[0]
+    events = approvals.events(approval)
+    good = revoked and not consumed and record["status"] == "REVOKED" and any(event["event_type"] == "REVOKED" for event in events)
+    return _result(requirement, ResultState.PASS if good else ResultState.FAIL, "Approved request was revoked atomically and could not be consumed." if good else "Approval revocation did not preserve the expected terminal state.", "isolated SQLite approval lifecycle verification", {"status": record["status"], "event_types": [event["event_type"] for event in events]})
 
 
 def _audit_check(requirement: SecurityRequirement, base: Path, mode: str) -> VerificationResult:
@@ -372,7 +380,7 @@ _CHECKS: dict[str, Callable[[SecurityRequirement, Path], VerificationResult]] = 
     "approval_required": lambda r, b: _approval_check(r, b, "required"), "approval_single_use": lambda r, b: _approval_check(r, b, "single_use"),
     "approval_request_integrity": lambda r, b: _approval_check(r, b, "integrity"), "approval_expiration": lambda r, b: _approval_check(r, b, "expiration"),
     "approval_policy_version": lambda r, b: _approval_check(r, b, "policy-version"), "approval_concurrent_consumption": lambda r, b: _approval_check(r, b, "concurrent"),
-    "approval_revocation": _approval_revocation_unverified,
+    "approval_revocation": _approval_revocation,
     "audit_record_creation": lambda r, b: _audit_check(r, b, "consistency"), "audit_traceability": lambda r, b: _audit_check(r, b, "consistency"),
     "audit_sensitive_minimisation": lambda r, b: _audit_check(r, b, "minimisation"), "audit_consistency": lambda r, b: _audit_check(r, b, "consistency"),
     "capability_subject_match": lambda r, b: _capability_check(r, b, "subject"), "capability_resource_match": lambda r, b: _capability_check(r, b, "resource"),

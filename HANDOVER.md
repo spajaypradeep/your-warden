@@ -2,7 +2,7 @@
 
 ## Current state
 
-Your Warden is at Phase 5. The original V1 code is untouched. Phase 2 mock core, Phase 3 real synthetic filesystem/MCP flow, Phase 4 capability/resource-service flow, and Phase 5 verification/evidence flow coexist.
+Your Warden is at Phase 6. The original V1 code is untouched. Phase 2–5 work remains, with packaging, approval revocation, diagnostics, and explicit-file provider assessment added.
 
 ## Verified commands
 
@@ -15,7 +15,7 @@ Your Warden is at Phase 5. The original V1 code is untouched. Phase 2 mock core,
 .\.venv\Scripts\python.exe warden.py demo --output-dir .\examples\northstar
 ```
 
-Latest full verification: 49 passed, 1 skipped in 42.99 seconds. The skip is symbolic-link creation denied by the current Windows environment.
+Latest full verification: 54 passed, 1 skipped in 64.63 seconds. The skip is symbolic-link creation denied by the current Windows environment.
 
 ## Key files
 
@@ -27,7 +27,9 @@ Latest full verification: 49 passed, 1 skipped in 42.99 seconds. The skip is sym
 - `warden_v2/verification.py`: temporary synthetic continuous verification checks.
 - `warden_v2/reporting.py`: sanitized local evidence formats and baseline comparison.
 - `warden_v2/cli.py`: local CLI; use `python warden.py` or `warden.cmd` on Windows.
+- `warden_v2/providers.py`: explicit-file Claude Code, Codex, Gemini CLI inventories.
+- `warden_v2/approvals.py`: versioned SQLite schema and approval revocation lifecycle.
 
 ## Next safe step
 
-Build a separately deployed resource-service IPC adapter with OS-backed identity, then add opt-in read-only third-party configuration adapters with versioned synthetic fixtures. Do not claim OS/Docker isolation or third-party runtime compatibility until manual, recorded tests exist. Read `docs/PHASE_5_REPORT.md`, `PHASE_5_CHECKLIST.md`, `PROGRESS.md`, and `SECURITY_GUARANTEES.md` before changing the boundary.
+Build a separately deployed resource-service IPC adapter with OS-backed identity and add provider report sections/HTML assessment rendering. Do not claim OS/Docker isolation or third-party runtime compatibility until manual, recorded tests exist. Read `PHASE_6_REPORT.md`, `PHASE_6_CHECKLIST.md`, `PROGRESS.md`, and `SECURITY_GUARANTEES.md` before changing the boundary.

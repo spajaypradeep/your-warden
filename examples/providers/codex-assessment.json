@@ -1,0 +1,35 @@
+{
+  "inventory": {
+    "assessment_date": "2026-12-20T09:51:41.699637+00:00",
+    "declared_approval_preferences": {
+      "approval_policy": "on-request"
+    },
+    "declared_mcp_servers": [
+      "synthetic"
+    ],
+    "declared_sandbox_preferences": {
+      "sandbox_mode": "workspace-write"
+    },
+    "declared_workspace_settings": {
+      "writable_roots": "DECLARED (1)"
+    },
+    "documentation_url": "https://developers.openai.com/docs/config-file/config-basic",
+    "fingerprint": "98b64bceaf5acb5eef479422232c13592eb61c88c7a5051bb758ca03ef43b0fd",
+    "limitations": [
+      "Project trust, requirements.toml, flags, and managed configuration are not resolved.",
+      "Configuration observations are DECLARED only; runtime behavior is RUNTIME_UNVERIFIED.",
+      "No provider process was launched, changed, or searched for."
+    ],
+    "permission_categories": {
+      "approval_policy": "DECLARED"
+    },
+    "provider": "codex",
+    "provider_version": "not declared by configuration",
+    "schema_support": "documented TOML config; no explicit config version",
+    "source_file_name": "codex-config.toml",
+    "unknown_settings": []
+  },
+  "report_format_version": "2",
+  "runtime_guarantees": "RUNTIME_UNVERIFIED",
+  "scope": "third-party configuration assessment"
+}

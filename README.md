@@ -1,4 +1,4 @@
-# Your Warden — local enforcement and continuous verification prototype
+# Your Warden — local enforcement, verification, and configuration assessment prototype
 
 Your Warden is a local, model-independent authorization prototype for AI-agent tool calls. It is intentionally separate from V1. It does not ask a model to decide whether an action is safe: a deterministic policy engine authorizes, denies, or requires a separate human approval before a protected adapter can execute.
 
@@ -70,3 +70,7 @@ When a request reaches this gateway and only the gateway exposes the protected a
 ## Phase 5 evidence claim
 
 The verification CLI tests only temporary synthetic fixtures and Your Warden's own components. Its `PASS` result means the documented synthetic method observed the expected behavior; it does not certify third-party coding agents, a real customer environment, Docker runtime isolation, or operating-system containment. `UNVERIFIED` results remain deliberately visible. See [docs/PHASE_5_REPORT.md](docs/PHASE_5_REPORT.md) and [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md).
+
+## Phase 6 first-user flow
+
+Install locally, run `warden doctor`, initialize a selected project, assess an explicitly selected provider configuration, then generate native evidence. Claude Code, Codex, and Gemini parsers describe configuration declarations only; none is a third-party runtime verification. See [QUICKSTART.md](QUICKSTART.md), [INSTALLATION.md](INSTALLATION.md), and [PHASE_6_REPORT.md](PHASE_6_REPORT.md).

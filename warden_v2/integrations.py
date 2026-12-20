@@ -22,9 +22,9 @@ def integration_registry() -> tuple[IntegrationRecord, ...]:
         IntegrationRecord("Your Warden native", "local prototype", "IMPLEMENTED", "IMPLEMENTED", "local JSON/Markdown/HTML", "Synthetic fixtures only; no OS isolation proof.", "2026-12-20", "IMPLEMENTED"),
         IntegrationRecord("Synthetic MCP client", "local stdio demonstration", "IMPLEMENTED", "IMPLEMENTED", "MCP client output and audit", "Only the bundled synthetic MCP server is tested.", "2026-12-20", "IMPLEMENTED"),
         IntegrationRecord("Generic configuration", "YAML supplied explicitly", "IMPLEMENTED", "UNSUPPORTED", "fingerprint and sanitized summary", "Schema is generic; configuration presence is not runtime proof.", "2026-12-20", "IMPLEMENTED"),
-        IntegrationRecord("Claude Code", "not certified", "PARTIAL", "UNSUPPORTED", "configuration assessment only when explicitly supplied", "No installed-client reading, modification, or runtime test.", "2026-12-20", "PARTIAL"),
-        IntegrationRecord("OpenAI Codex", "not certified", "PARTIAL", "UNSUPPORTED", "configuration assessment only when explicitly supplied", "No installed-client reading, modification, or runtime test.", "2026-12-20", "PARTIAL"),
-        IntegrationRecord("Gemini CLI", "not assessed", "UNSUPPORTED", "UNSUPPORTED", "none", "Provider adapter is planned.", "", "PLANNED"),
+        IntegrationRecord("Claude Code", "documented JSON settings; version not declared", "IMPLEMENTED", "UNSUPPORTED", "redacted declared-permission inventory", "Explicit selected file only; managed precedence and runtime behavior are not tested.", "2026-12-20", "PARTIAL"),
+        IntegrationRecord("OpenAI Codex", "documented TOML config; version not declared", "IMPLEMENTED", "UNSUPPORTED", "redacted declared approval/sandbox/MCP inventory", "Explicit selected file only; requirements, trust, and runtime behavior are not tested.", "2026-12-20", "PARTIAL"),
+        IntegrationRecord("Gemini CLI", "documented nested JSON settings v0.3.0+", "IMPLEMENTED", "UNSUPPORTED", "redacted declared security/sandbox/MCP inventory", "Explicit selected file only; precedence and runtime behavior are not tested.", "2026-12-20", "PARTIAL"),
         IntegrationRecord("Cursor", "not assessed", "UNSUPPORTED", "UNSUPPORTED", "none", "Provider adapter is planned.", "", "PLANNED"),
         IntegrationRecord("Docker development environment", "not certified", "PARTIAL", "UNSUPPORTED", "Compose configuration validation", "Compose runtime was not started or isolated end-to-end.", "2026-12-20", "PARTIAL"),
     )

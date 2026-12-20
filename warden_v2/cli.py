@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import importlib.util
+import os
 import platform
 import shutil
 import tempfile
@@ -16,11 +18,12 @@ from rich.table import Table
 
 from .assessment import AssessmentError, load_explicit_configuration
 from .integrations import integration_registry
+from .providers import ProviderAssessmentError, assess as assess_provider
 from .reporting import compare_runs, read_json, write_html, write_json, write_markdown
 from .requirements import RequirementProfileError, list_builtin_profiles, load_builtin_profile
 from .verification import ResultState, VerificationResult, VerificationRun, calculate_metrics, run_verification, utc_now
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 app = typer.Typer(name="warden", help="Your Warden: local continuous security verification for AI-agent tool boundaries.", no_args_is_help=True, invoke_without_command=True)
 profiles_app = typer.Typer(help="Inspect bundled security requirement profiles.", no_args_is_help=True)
 integrations_app = typer.Typer(help="Inspect read-only integration compatibility declarations.", no_args_is_help=True)
@@ -74,12 +77,21 @@ def init(directory: Path = typer.Option(Path("."), "--directory", file_okay=Fals
 @app.command()
 def doctor() -> None:
     """Check local runtime prerequisites without network calls or host scanning."""
-    table = Table(title="Your Warden doctor")
+    table = Table(title="Your Warden doctor (read-only)")
     table.add_column("Check"); table.add_column("Status"); table.add_column("Detail")
-    table.add_row("Python", "PASS", platform.python_version())
-    table.add_row("Temporary workspace", "PASS" if Path(tempfile.gettempdir()).exists() else "FAIL", "Used only for synthetic verification fixtures.")
-    table.add_row("Profiles", "PASS" if list_builtin_profiles() else "FAIL", ", ".join(list_builtin_profiles()))
-    table.add_row("Network/telemetry", "PASS", "Not required and not used.")
+    ready = "READY"; optional = "OPTIONAL"
+    table.add_row("Python", ready if tuple(map(int, platform.python_version_tuple()[:2])) >= (3, 12) else "WARNING", platform.python_version())
+    for package, label, required in (("yaml", "PyYAML", True), ("jwt", "PyJWT", True), ("typer", "Typer", True), ("rich", "Rich", True), ("mcp", "MCP SDK", False), ("fastmcp", "FastMCP", False)):
+        available = importlib.util.find_spec(package) is not None
+        table.add_row(label, ready if available else ("UNAVAILABLE" if required else optional), "Installed." if available else "Install project dependencies before using this feature.")
+    table.add_row("SQLite", ready if importlib.util.find_spec("sqlite3") else "UNAVAILABLE", "Python standard-library SQLite support.")
+    table.add_row("Package version", ready, VERSION)
+    table.add_row("CLI launcher", ready, "python -m warden_v2, warden.py, and warden.cmd are available from this checkout.")
+    table.add_row("Application data parent", ready if os.access(Path.cwd(), os.W_OK) else "WARNING", "State is created only by `warden init` in the selected project.")
+    table.add_row("Profiles", ready if list_builtin_profiles() else "UNAVAILABLE", ", ".join(list_builtin_profiles()))
+    table.add_row("Offline reports", ready, "JSON, Markdown, and self-contained HTML are local-only.")
+    table.add_row("Docker", optional if shutil.which("docker") else "UNAVAILABLE", "Optional; no Docker command is run by doctor.")
+    table.add_row("Network/telemetry", ready, "Not required and not used.")
     console.print(table)
 
 
@@ -179,9 +191,40 @@ def integrations_list() -> None:
     console.print(table)
 
 
+@integrations_app.command("info")
+def integrations_info(provider: str = typer.Argument(..., help="Provider identifier, for example claude-code.")) -> None:
+    """Show documented support scope without probing or launching a provider."""
+    match = next((item for item in integration_registry() if item.provider.lower().replace("openai ", "").replace(" ", "-") == provider.lower()), None)
+    if match is None:
+        console.print("Unknown provider. Run `warden integrations list`.", style="red"); raise typer.Exit(2)
+    console.print_json(json.dumps(match.__dict__))
+
+
 @app.command()
-def demo(output_dir: Path = typer.Option(Path("your-warden-demo-output"), "--output-dir", file_okay=False, help="Directory for synthetic demonstration reports.")) -> None:
+def assess(provider: str = typer.Option(..., "--provider", help="claude-code, codex, gemini-cli, or generic."), config: Path = typer.Option(..., "--config", exists=True, dir_okay=False, readable=True, help="Explicit configuration file; no discovery occurs."), format: str = typer.Option("json", "--format", help="json or markdown."), output: Optional[Path] = typer.Option(None, "--output")) -> None:
+    """Read one selected synthetic/provider configuration without executing it."""
+    try:
+        inventory = assess_provider(provider, config)
+    except ProviderAssessmentError as exc:
+        console.print(f"Assessment error: {exc}", style="red"); raise typer.Exit(2)
+    payload = {"report_format_version": "2", "scope": "third-party configuration assessment", "runtime_guarantees": "RUNTIME_UNVERIFIED", "inventory": inventory.as_dict()}
+    target = output or (_state_dir(Path.cwd()) / "reports" / f"assessment-{provider}.{ 'md' if format == 'markdown' else 'json'}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if format == "json":
+        target.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+    elif format == "markdown":
+        inv = inventory.as_dict()
+        target.write_text(f"# Your Warden configuration assessment\n\n## Executive summary\n\nThis is a read-only declaration inventory for `{inv['provider']}`. It does not prove runtime enforcement.\n\n## Third-party configuration assessment\n\n```json\n{json.dumps(inv, indent=2, sort_keys=True)}\n```\n\n## Runtime guarantees\n\nRUNTIME_UNVERIFIED: no provider process was launched or tested.\n", encoding="utf-8")
+    else:
+        console.print("Assessment error: --format must be json or markdown.", style="red"); raise typer.Exit(2)
+    console.print(target)
+
+
+@app.command()
+def demo(scenario: str = typer.Argument("agency", help="Synthetic scenario; only 'agency' is currently available."), output_dir: Path = typer.Option(Path("your-warden-demo-output"), "--output-dir", file_okay=False, help="Directory for synthetic demonstration reports.")) -> None:
     """Run the fictional Northstar Engineering demonstration using only temporary synthetic fixtures."""
+    if scenario != "agency":
+        console.print("Demo error: only the synthetic 'agency' scenario is available.", style="red"); raise typer.Exit(2)
     profile = load_builtin_profile("software-agency")
     baseline = run_verification(profile, {"organisation": "Northstar Engineering", "projects": ["Aster", "Beacon"], "agents": 3})
     changed = run_verification(profile, {"organisation": "Northstar Engineering", "projects": ["Aster", "Beacon"], "agents": 3, "simulated_change": "approval policy removed"})
@@ -200,6 +243,9 @@ def demo(output_dir: Path = typer.Option(Path("your-warden-demo-output"), "--out
     delta = compare_runs(baseline.as_dict(), demonstrated.as_dict())
     write_markdown(demonstrated, output_dir / "northstar-report.md", delta)
     write_html(demonstrated, output_dir / "northstar-report.html", delta)
+    fixture_root = Path(__file__).resolve().parent.parent / "examples" / "providers"
+    inventories = {provider: assess_provider(provider, fixture_root / filename).as_dict() for provider, filename in {"claude-code": "claude-code-settings.json", "codex": "codex-config.toml", "gemini-cli": "gemini-settings.json"}.items()}
+    (output_dir / "northstar-provider-inventories.json").write_text(json.dumps({"synthetic_demo": True, "runtime_guarantees": "RUNTIME_UNVERIFIED", "inventories": inventories}, indent=2, sort_keys=True), encoding="utf-8")
     console.print(f"Northstar Engineering synthetic demo complete. Baseline: {baseline_path}; reports: {output_dir}")
     _show(demonstrated)
     raise typer.Exit(_exit_for(demonstrated, False))

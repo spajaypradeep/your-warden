@@ -35,7 +35,12 @@ _EXPECTED = {"enabled", "disabled", "required"}
 
 
 def profile_directory() -> Path:
-    return Path(__file__).resolve().parent.parent / "profiles"
+    source_profiles = Path(__file__).resolve().parent.parent / "profiles"
+    if source_profiles.is_dir():
+        return source_profiles
+    # Installed wheels carry the same templates as package data.
+    from importlib.resources import files
+    return Path(str(files("warden_v2").joinpath("data", "profiles")))
 
 
 def _profile_from_mapping(data: Mapping[str, Any]) -> RequirementProfile:

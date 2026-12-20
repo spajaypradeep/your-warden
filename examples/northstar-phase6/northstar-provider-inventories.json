@@ -1,0 +1,96 @@
+{
+  "inventories": {
+    "claude-code": {
+      "assessment_date": "2026-12-20T09:54:50.238127+00:00",
+      "declared_approval_preferences": {
+        "default_mode": "unknown"
+      },
+      "declared_mcp_servers": [],
+      "declared_sandbox_preferences": {},
+      "declared_workspace_settings": {
+        "additional_directories": "0"
+      },
+      "documentation_url": "https://code.claude.com/docs/en/settings",
+      "fingerprint": "e447d8f726e162584124a74bbb41b7f5db364bdeadda0e5867788fa886860ca7",
+      "limitations": [
+        "Only documented JSON settings structure is assessed; precedence/managed settings are not resolved.",
+        "Configuration observations are DECLARED only; runtime behavior is RUNTIME_UNVERIFIED.",
+        "No provider process was launched, changed, or searched for."
+      ],
+      "permission_categories": {
+        "allow": "DECLARED (1)",
+        "ask": "DECLARED (1)",
+        "deny": "DECLARED (1)"
+      },
+      "provider": "claude-code",
+      "provider_version": "not declared by configuration",
+      "schema_support": "documented JSON settings; no explicit config version",
+      "source_file_name": "claude-code-settings.json",
+      "unknown_settings": [
+        "unknownExample"
+      ]
+    },
+    "codex": {
+      "assessment_date": "2026-12-20T09:54:50.241017+00:00",
+      "declared_approval_preferences": {
+        "approval_policy": "on-request"
+      },
+      "declared_mcp_servers": [
+        "synthetic"
+      ],
+      "declared_sandbox_preferences": {
+        "sandbox_mode": "workspace-write"
+      },
+      "declared_workspace_settings": {
+        "writable_roots": "DECLARED (1)"
+      },
+      "documentation_url": "https://developers.openai.com/docs/config-file/config-basic",
+      "fingerprint": "98b64bceaf5acb5eef479422232c13592eb61c88c7a5051bb758ca03ef43b0fd",
+      "limitations": [
+        "Project trust, requirements.toml, flags, and managed configuration are not resolved.",
+        "Configuration observations are DECLARED only; runtime behavior is RUNTIME_UNVERIFIED.",
+        "No provider process was launched, changed, or searched for."
+      ],
+      "permission_categories": {
+        "approval_policy": "DECLARED"
+      },
+      "provider": "codex",
+      "provider_version": "not declared by configuration",
+      "schema_support": "documented TOML config; no explicit config version",
+      "source_file_name": "codex-config.toml",
+      "unknown_settings": []
+    },
+    "gemini-cli": {
+      "assessment_date": "2026-12-20T09:54:50.243354+00:00",
+      "declared_approval_preferences": {
+        "disable_always_allow": "enabled"
+      },
+      "declared_mcp_servers": [
+        "synthetic"
+      ],
+      "declared_sandbox_preferences": {
+        "tools_sandbox": "docker"
+      },
+      "declared_workspace_settings": {
+        "folder_trust": "enabled"
+      },
+      "documentation_url": "https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md",
+      "fingerprint": "8ecb04f5f41c7011743d3b54c48b4cf4bf0927ab3843b8c89a0e71ccb1164c9e",
+      "limitations": [
+        "Configuration-layer precedence and environment-variable resolution are not evaluated.",
+        "Configuration observations are DECLARED only; runtime behavior is RUNTIME_UNVERIFIED.",
+        "No provider process was launched, changed, or searched for."
+      ],
+      "permission_categories": {
+        "allowed_tools": "DECLARED (1)"
+      },
+      "provider": "gemini-cli",
+      "provider_version": "not declared by configuration",
+      "schema_support": "documented settings.json, nested structure noted as v0.3.0+",
+      "source_file_name": "gemini-settings.json",
+      "unknown_settings": []
+    }
+  },
+  "runtime_guarantees": "RUNTIME_UNVERIFIED",
+  "synthetic_demo": true
+}

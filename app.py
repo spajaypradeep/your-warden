@@ -80,6 +80,13 @@ def reject(approval_id: str, body: ApprovalAction, x_warden_approval_key: str | 
     return {"rejected": gateway.approvals.reject(approval_id, reviewer.identity_id, body.reason)}
 
 
+@app.post("/approvals/{approval_id}/revoke")
+def revoke(approval_id: str, body: ApprovalAction, x_warden_approval_key: str | None = Header(default=None)) -> dict[str, bool]:
+    """Reviewer-only revocation. A consumed operation remains historical, not reversed."""
+    reviewer = _reviewer(x_warden_approval_key)
+    return {"revoked": gateway.approvals.revoke(approval_id, reviewer.identity_id, body.reason)}
+
+
 @app.get("/audit")
 def audit(x_warden_approval_key: str | None = Header(default=None)) -> list[dict[str, Any]]:
     _reviewer(x_warden_approval_key)

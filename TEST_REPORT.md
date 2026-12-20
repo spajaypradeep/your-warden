@@ -59,3 +59,11 @@ Command: `.\.venv\Scripts\python.exe -m pytest -q`.
 Result: **49 passed, 1 skipped in 42.99 seconds**. Phase 5 added seven focused tests for requirement-profile validation, unverified classification, coverage arithmetic, JSON/Markdown/HTML export, HTML escaping, CLI paths/exit handling, synthetic Northstar demonstration, integration registry limits, and existing enforcement compatibility.
 
 Manual CLI evidence runs succeeded for a software-agency HTML report with a baseline comparison and an individual-developer Markdown report using the explicitly supplied synthetic YAML configuration. `warden demo` deliberately returns exit code 1 because it includes an explicitly labelled synthetic failed requirement; it generated JSON, Markdown, and offline HTML reports with PASS, FAIL, WARNING, and UNVERIFIED states.
+
+## Phase 6 final validation
+
+Command: `.\.venv\Scripts\python.exe -m pytest -q`.
+
+Result: **54 passed, 1 skipped in 64.63 seconds**. Phase 6 adds tests for schema migration, valid/repeated/consumed approval revocation, concurrent consume/revoke transitions, approval event evidence, documented provider fixture parsing/redaction, unsupported configurations, CLI help/doctor/assessment, and verification-engine approval-revocation evidence.
+
+Packaging evidence: a local dependency-free `pip install . --no-deps` built and installed `your-warden 0.6.0` outside the Codex filesystem sandbox, after the sandbox itself blocked pip's ephemeral cache write. The installed `warden.exe --version`, `python -m warden_v2 --version`, `warden doctor`, and Codex assessment command executed successfully.

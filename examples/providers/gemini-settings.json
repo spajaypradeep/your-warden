@@ -1,0 +1,6 @@
+{
+  "security": {"folderTrust": {"enabled": true}, "disableAlwaysAllow": true},
+  "tools": {"sandbox": "docker", "allowed": ["read_file"]},
+  "mcpServers": {"synthetic": {"command": "synthetic-mcp-server", "token": "never-export"}},
+  "telemetry": {"enabled": false}
+}
