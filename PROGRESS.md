@@ -1,0 +1,65 @@
+# Progress
+
+## Milestone 1 — project initialized
+
+- Date: 2026-12-20
+- V1 audit documents re-read.
+- Python discovery: Python 3.12 unavailable; Python 3.13 exists at `C:\\Users\\AJAY PRADEEP\\AppData\\Local\\Programs\\Python\\Python313\\python.exe`; launcher defaults to 3.14.
+- Decision: build the enforcement core with the Python standard library, with FastAPI/Pydantic/PyYAML as optional interface/configuration dependencies.
+- Next: implement policy, identity, workspace validation, approval, audit, adapters, and gateway; then create isolated venv and run tests.
+
+## Milestone 2 — enforcement core and tests
+
+- Implemented the central gateway, strict ordered YAML policies, trusted key-to-identity lookup, canonical request validation, workspace containment, mock-only adapters, SQLite approvals, and hash-chained audit events.
+- Created isolated Python 3.13 environment and installed API/MCP/test dependencies successfully.
+- Initial test suite result: 16 passed in 1.82 seconds.
+- Found during demo: temporary state directory was incorrectly used as the policy directory. Fixed by resolving policies relative to the project package while keeping fixture/SQLite state temporary.
+- Next: re-run tests/demo/API smoke check, document results and limitations.
+
+## Milestone 3 — Windows demo resource fix
+
+- API smoke checks succeeded: `/health` 200; unauthenticated tool call 403; trusted tool call 200; separate administrative policy endpoint 200 with reviewer key.
+- Optional FastMCP wrapper constructed successfully.
+- A demo cleanup failure exposed unclosed SQLite handles on Windows. Reworked audit/approval stores to close every connection explicitly.
+- The remaining handle was then traced to the demo's direct test-only SQLite mutation; corrected it to close explicitly too.
+- Next: repeat complete verification and write final documentation/test report.
+
+## Milestone 4 — delivery documentation
+
+- Added README, architecture/security model, test report, limitations, Windows setup, beginner guide, and next-phase documents.
+- The source project remains separate from the V1 clone. No V1 files were modified.
+- Final verification status: Python compile check passed; 16 pytest tests passed in 1.53 seconds; seven-scenario synthetic demo completed; FastAPI approval workflow and FastMCP construction smoke checks passed.
+- Remaining work is intentionally documented in `LIMITATIONS.md` and `NEXT_PHASE.md`; production readiness is not claimed.
+
+## Milestone 5 — Phase 3 real filesystem and local identity
+
+- Read the existing source, progress, limitation, and architecture documents before changes.
+- Added a read-only `RealFilesystemAdapter` limited to an explicit synthetic workspace, allowed text types, and 4 KiB maximum files. It rechecks containment, rejects observed links/reparse points, and validates the opened descriptor as a regular file.
+- Added generated digest-only local credentials with expiry, revocation, and separate requester/reviewer identities. Added `.env.example` placeholders; no generated secret is committed or printed.
+- Added a real official-SDK MCP stdio server and independent client. The first integration attempt exposed an invalid bare-dict structured response; it was corrected to a Pydantic MCP response model before successful protocol validation.
+
+## Milestone 6 — Phase 3 validation and measurement
+
+- Added Phase 3 tests for real files, empty/missing/unsupported/oversized files, workspace escapes, credentials, approval concurrency, sensitive audit minimization, policy errors, and MCP communication.
+- Final test result: 28 passed, 1 skipped in 12.29 seconds. The skip is Windows symlink creation unsupported in this environment.
+- Ran the local benchmark and recorded its actual results in `BENCHMARK_RESULTS.md`.
+- Added Phase 3 security boundary, adapter, identity, MCP, report, and teaching documents. Production readiness is not claimed.
+
+## Milestone 7 — final path hardening and verification
+
+- Identified that resolving before inspecting a path can hide an in-workspace symbolic link. Validation now rejects observed link/reparse components before canonical resolution; adapter configuration preserves the original workspace root for its recheck.
+- Re-ran compilation, full tests, official MCP lifecycle demo, real filesystem demo, and benchmark after the hardening change.
+- Final evidence: 28 passed, 1 skipped in 12.29 seconds; MCP discovered exactly one intentionally exposed tool and received an `ALLOW`/`EXECUTED` structured result; synthetic filesystem demo preserved successful-read count at two after all denials.
+
+## Milestone 8 — Phase 4 capability boundary
+
+- Re-read implementation, Phase 3 report, boundary, benchmark, and progress records before Phase 4 changes.
+- Implemented Ed25519 JWT capabilities through PyJWT/cryptography with scope, expiry, audience, policy-version, revocation, and single-use verification at the protected resource service.
+- Added Phase 4 runtime where the gateway/requesting identity receives only a protected workspace label while the resource service owns the synthetic root.
+- Added actual Phase 4 stdio MCP server/client, reviewer demonstration, benchmark, regression tests, identity/deployment guidance, Docker isolation scaffold, security guarantee review, and handover.
+
+## Milestone 9 — Phase 4 verification
+
+- Final complete suite result: 42 passed, 1 skipped in 15.45 seconds. The symbolic-link skip remains environment-dependent and is preserved.
+- Phase 4 MCP discovery exposed one tool and returned `ALLOW`/`EXECUTED`; reviewer demo showed independent expiration/revocation/forgery rejection with no extra protected reads.
+- Docker 29.8.1 was available and Compose syntax/security configuration validation passed; container build/run validation remains pending. No production-readiness claim is made.

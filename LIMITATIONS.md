@@ -1,0 +1,11 @@
+# Limitations
+
+- This is a local prototype, not production-ready software.
+- The preserved Phase 2 compatibility surface still includes static development keys. The Phase 3 real-filesystem/MCP demonstration instead uses generated, expiring local credentials, but neither mechanism is production identity proof.
+- The mock adapters deliberately do not perform real HTTP requests or Git commits; therefore their security boundary does not prove a real downstream integration.
+- `Path.resolve`, lstat component checks, read-only open, and fstat help block traversal, links, and observed reparse-point escapes, but they are not a replacement for OS ACLs, a sandbox, or race-free Windows filesystem handles. A malicious local administrator remains out of scope.
+- The gateway cannot prevent a client that has direct access to another filesystem/network/Git tool. Deployment must expose protected tools only through Warden.
+- SQLite hash chaining detects many modifications but not a privileged attacker able to rewrite the database and all subsequent hashes.
+- There is no authentication rate limiting, TLS, multi-user identity provider, key rotation, encrypted storage, policy signature, concurrency load test, formal schema version migration, or dashboard.
+- Policy reload is an in-memory administrative method, not a hardened management API. Invalid policies must be rejected before replacement; this prototype provides strict parsing but not signed rollout.
+- The Phase 3 official SDK MCP lifecycle is tested over stdio, but only with the local synthetic tool and test client; it is not compatibility certification for every external MCP host.

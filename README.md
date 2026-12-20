@@ -1,0 +1,64 @@
+# Your Warden — local enforcement prototype
+
+Your Warden is a local, model-independent authorization prototype for AI-agent tool calls. It is intentionally separate from V1. It does not ask a model to decide whether an action is safe: a deterministic policy engine authorizes, denies, or requires a separate human approval before a protected adapter can execute.
+
+This is a demonstrator, not a production-ready security product. It uses only synthetic files, mock HTTP receipts, mock Git receipts, SQLite, and local generated credentials for the Phase 3 real-filesystem demonstration.
+
+## What is implemented
+
+- Ordered, strict YAML policies with `ALLOW`, `DENY`, `REQUIRE_APPROVAL`, and default deny.
+- Locally mapped trusted identities: request roles are not accepted from caller JSON.
+- Canonical workspace containment checks for `filesystem.read` and `git.commit`.
+- URL normalization and destination allowlists for mock `http.post`; no network requests are made.
+- Request-digest-bound, expiring, single-use SQLite approvals, consumed atomically.
+- Hash-chained SQLite audit records with no raw request bodies or document text.
+- Local FastAPI interface and official-SDK MCP stdio server/client that use the same gateway.
+- Three policy examples, real synthetic filesystem demonstration, and no LLM or paid API requirement.
+
+```mermaid
+flowchart LR
+  A[Agent MCP or REST request] --> I[Trusted local identity lookup]
+  I --> V[Validate and canonicalize]
+  V --> P[Deterministic YAML policy]
+  P -->|deny| X[Audit: not executed]
+  P -->|approval required| H[Independent reviewer]
+  H -->|one exact approved request| P
+  P -->|allow| M[Protected adapter]
+  M --> L[(SQLite audit hash chain)]
+```
+
+## Quick start
+
+```powershell
+cd outputs\your-warden-v2
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe demo.py
+.\.venv\Scripts\python.exe demo_real.py
+.\.venv\Scripts\python.exe mcp_client_demo.py
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8001
+```
+
+For first-time setup, see [WINDOWS_SETUP.md](WINDOWS_SETUP.md). The API uses development-only synthetic keys documented there; do not reuse them in a real deployment.
+
+## Layout
+
+```text
+your-warden-v2/
+├── app.py                 # local FastAPI interface
+├── mcp_server.py          # optional FastMCP transport
+├── demo.py                # seven safe synthetic scenarios
+├── policies/              # three strict YAML examples
+├── tests/                 # enforcement tests
+└── warden_v2/
+    ├── gateway.py         # sole authorization-to-execution path
+    ├── policy.py          # deterministic policy engine
+    ├── validation.py      # schemas, canonical paths/URLs, digests
+    ├── identity.py        # trusted identity mapping
+    ├── approvals.py       # atomic approval state
+    ├── audit.py           # SQLite hash chain
+    └── adapters.py        # mock-only adapters
+```
+
+## Security claim, precisely stated
+
+When a request reaches this gateway and only the gateway exposes the protected adapter, a denied request does not invoke that adapter. The automated suite verifies this using adapter counters. The prototype cannot protect direct OS/network tools outside the gateway or an administrator who changes its local configuration.

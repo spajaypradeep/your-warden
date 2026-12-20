@@ -1,0 +1,9 @@
+.venv
+__pycache__
+.pytest_cache
+.local_state
+*.sqlite3
+*_credentials.json
+gateway_capability_private.pem
+.env
+.git

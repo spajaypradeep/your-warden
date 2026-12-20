@@ -1,0 +1,7 @@
+fastapi>=0.115,<1
+pydantic>=2.10,<3
+PyYAML>=6,<7
+uvicorn>=0.30,<1
+pytest>=8,<9
+fastmcp>=2.0,<3
+PyJWT[crypto]>=2.10,<3

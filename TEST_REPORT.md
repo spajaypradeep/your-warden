@@ -1,0 +1,53 @@
+# Test report
+
+## Environment and exact results
+
+- Date: 20 December 2026
+- OS target: Windows 11 environment
+- Interpreter used: Python 3.13 (`C:\\Users\\AJAY PRADEEP\\AppData\\Local\\Programs\\Python\\Python313\\python.exe`)
+- Isolated environment: `.venv`
+- Command: `.\.venv\Scripts\python.exe -m pytest -q`
+- Final result: **16 passed, 0 failed, 0 skipped in 1.53 seconds**
+- Compile check: `.\.venv\Scripts\python.exe -m compileall -q .` completed successfully.
+
+## Coverage by behavior
+
+| Behavior | Test result |
+|---|---|
+| Authorized synthetic workspace read | Passed |
+| Workspace escape (`../secret.txt`) | Denied; filesystem adapter count remained 0 |
+| Unapproved HTTPS destination | Denied; HTTP adapter count remained 0 |
+| Allowed destination mock receipt | Passed; no real network operation |
+| Unknown tool / invalid request | Denied; no adapter execution |
+| Missing identity | Rejected before gateway |
+| Approval requires separate authority | Passed |
+| Single-use approval | Replay denied after one execution |
+| Expired approval | Denied; no commit execution |
+| Modified request with old approval | Denied; no commit execution |
+| Policy-version change | Invalidates old approved request |
+| Invalid policy mapping | Rejected |
+| Audit data minimization | Synthetic secret absent from audit serialization |
+| Audit hash-chain verification/tamper detection | Passed |
+| Repeated prohibited operation | Five attempts; zero HTTP executions |
+
+## Manual smoke checks
+
+FastAPI TestClient results: `/health` returned 200; unauthenticated `/tools/request` returned 403; trusted local request returned 200; separately protected `/policies` returned 200 with reviewer authority. A full API approval workflow returned `200 → 200 (approved=true) → 200 (EXECUTED)`. The optional FastMCP factory created a `FastMCP` instance.
+
+The seven-scenario `demo.py` completed after a Windows SQLite-handle fix. It showed one permitted read and exactly one approved mock commit; denied filesystem, HTTP, expired-approval, and repeated-prohibited actions did not change their relevant adapter execution counts.
+
+No real HTTP service, external Git repository, paid API, LLM, credential, or V1 component was accessed.
+
+## Phase 3 final validation
+
+Command: `.\.venv\Scripts\python.exe -m pytest -q`.
+
+Result: **28 passed, 1 skipped in 12.29 seconds**. The additional tests cover real synthetic filesystem reads, empty/missing/unsupported/oversized files, workspace escape, generated credential expiry/revocation, atomic concurrent approval consumption, policy parsing errors, document-content minimization, and official-SDK MCP stdio discovery/invocation/authentication failure. The skipped test attempts to create a Windows symbolic link and skips when the environment does not grant that permission; it is not counted as a pass.
+
+## Phase 4 final validation
+
+Command: `.\.venv\Scripts\python.exe -m pytest -q`.
+
+Result: **42 passed, 1 skipped in 15.45 seconds**. Phase 4 adds signed capability issue and verification, expiration, revocation, scope/subject/resource binding, single-use consumption, policy-version invalidation, service unavailability, audit minimization, and official MCP stdio discovery tests. The one skip is still the environment-dependent Windows symbolic-link creation test; it is not counted as a pass.
+
+The decisive protection test confirms that denied requests never reach their protected adapter. In the Phase 4 reviewer demonstration, the protected resource read count stayed unchanged for denied, pending-approval, expired, revoked, and malformed-capability cases. Only one ordinary allowed read and one separately approved read executed.

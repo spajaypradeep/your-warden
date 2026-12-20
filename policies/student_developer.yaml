@@ -1,0 +1,15 @@
+version: "student-v1"
+description: "Synthetic student developer policy. Ordered first-match rules."
+rules:
+  - id: student-read-workspace
+    effect: ALLOW
+    match: {tool: filesystem.read, roles: [student], workspaces: [student-workspace]}
+    explanation: "Student may read synthetic files inside the assigned workspace."
+  - id: student-approved-destination
+    effect: ALLOW
+    match: {tool: http.post, roles: [student], destination_hosts: [approved.example.test]}
+    explanation: "Only the synthetic approved destination is allowed."
+  - id: student-commit-needs-review
+    effect: REQUIRE_APPROVAL
+    match: {tool: git.commit, roles: [student], workspaces: [student-workspace]}
+    explanation: "A simulated commit changes project state and requires an independent reviewer."

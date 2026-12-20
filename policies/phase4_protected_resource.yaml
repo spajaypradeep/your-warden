@@ -1,0 +1,20 @@
+version: "phase4-capability-v1"
+description: "Your Warden Phase 4 separate protected resource policy."
+rules:
+  - id: protected-restricted-needs-approval
+    effect: REQUIRE_APPROVAL
+    match:
+      tool: protected.filesystem.read
+      roles: [student]
+      workspaces: [protected-workspace]
+      file_names: [restricted.txt]
+      extensions: [.txt]
+    explanation: "Restricted protected resource needs an independent reviewer."
+  - id: protected-approved-read
+    effect: ALLOW
+    match:
+      tool: protected.filesystem.read
+      roles: [student]
+      workspaces: [protected-workspace]
+      extensions: [.txt]
+    explanation: "Approved synthetic protected text resource may be read once with a capability."

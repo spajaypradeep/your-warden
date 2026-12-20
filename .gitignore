@@ -1,0 +1,9 @@
+.venv/
+.local_state/
+local_credentials.json
+.env
+*.tmp
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite3

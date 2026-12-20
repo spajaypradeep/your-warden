@@ -1,0 +1,7 @@
+version: "research-v1"
+description: "Research assistant can inspect its own synthetic workspace and cannot mutate or send data."
+rules:
+  - id: research-read-workspace
+    effect: ALLOW
+    match: {tool: filesystem.read, roles: [researcher], workspaces: [research-workspace]}
+    explanation: "Read-only research assistant may read only its assigned synthetic workspace."

@@ -1,0 +1,31 @@
+name: your-warden
+# Optional Docker isolation scaffold. See DOCKER_DEMO.md.
+services:
+  gateway:
+    build: .
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      YOUR_WARDEN_PHASE4_STATE_DIR: /var/lib/your-warden
+    volumes:
+      - gateway-state:/var/lib/your-warden
+    command: ["python", "mcp_phase4_server.py"]
+    # stdio server: a compatible MCP host must attach; no public port is exposed.
+  resource-service:
+    build: .
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    volumes:
+      - ./docker/synthetic-protected-workspace:/srv/your-warden/protected:ro
+      - resource-state:/var/lib/your-warden
+    command: ["python", "-c", "import time; time.sleep(3600)"]
+    # Deliberately no network port and no host filesystem mount beyond synthetic data.
+volumes:
+  gateway-state: {}
+  resource-state: {}

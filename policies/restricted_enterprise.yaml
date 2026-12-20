@@ -1,0 +1,7 @@
+version: "enterprise-v1"
+description: "Enterprise assistant: read only; network and commits have no allow rules."
+rules:
+  - id: enterprise-read-workspace
+    effect: ALLOW
+    match: {tool: filesystem.read, roles: [enterprise], workspaces: [enterprise-workspace]}
+    explanation: "Enterprise assistant may read its assigned synthetic workspace only."

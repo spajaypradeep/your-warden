@@ -1,0 +1,1 @@
+Synthetic Docker protected document for Your Warden only.

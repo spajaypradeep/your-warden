@@ -1,0 +1,20 @@
+version: "phase3-real-filesystem-v1"
+description: "Your Warden Phase 3 synthetic real filesystem demonstration."
+rules:
+  - id: restricted-document-needs-review
+    effect: REQUIRE_APPROVAL
+    match:
+      tool: filesystem.read
+      roles: [student]
+      workspaces: [phase3-workspace]
+      file_names: [restricted_document.txt]
+      extensions: [.txt]
+    explanation: "This synthetic restricted document needs separate human approval."
+  - id: allow-approved-text-documents
+    effect: ALLOW
+    match:
+      tool: filesystem.read
+      roles: [student]
+      workspaces: [phase3-workspace]
+      extensions: [.txt, .md]
+    explanation: "The explicitly configured synthetic workspace permits this text document."
