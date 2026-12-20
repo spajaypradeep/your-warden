@@ -37,6 +37,8 @@ def compare_runs(previous: Mapping[str, Any], current: Mapping[str, Any]) -> dic
             changes.append({"check_id": check_id, "change": "ADDED", "previous": "NOT_PRESENT", "current": str(new.get("result", "UNKNOWN"))})
         elif new is None:
             changes.append({"check_id": check_id, "change": "REMOVED", "previous": str(old.get("result", "UNKNOWN")), "current": "NOT_PRESENT"})
+        elif any(old.get(field) != new.get(field) for field in ("expected_behavior", "severity", "category", "title")):
+            changes.append({"check_id": check_id, "change": "REQUIREMENT_CHANGED", "previous": str(old.get("expected_behavior", "UNKNOWN")), "current": str(new.get("expected_behavior", "UNKNOWN"))})
         elif old.get("result") != new.get("result"):
             changes.append({"check_id": check_id, "change": "RESULT_CHANGED", "previous": str(old.get("result")), "current": str(new.get("result"))})
     return {"previous_fingerprint": previous.get("configuration_fingerprint", "unknown"), "current_fingerprint": current.get("configuration_fingerprint", "unknown"),

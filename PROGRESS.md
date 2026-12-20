@@ -74,6 +74,6 @@
 ## Milestone 11 — Phase 5 final validation
 
 - Phase 5-specific tests: 7 passed in 15.76 seconds.
-- Full suite: **49 passed, 1 skipped in 43.85 seconds**. The symlink skip remains visible and environment-dependent.
+- Full suite: **49 passed, 1 skipped in 42.99 seconds**. The symlink skip remains visible and environment-dependent.
 - Generated a software-agency HTML report with baseline comparison, an explicit synthetic-config Markdown report, and the Northstar evidence bundle. The demo's FAIL/WARNING/UNVERIFIED states are deliberately synthetic and labelled as such.
 - Remaining scope: OS-backed separate service lifecycle, third-party runtime verification, actual client configuration adapters, package distribution with available build tooling, real pilot validation, and all production-hardening work.

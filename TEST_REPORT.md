@@ -56,6 +56,6 @@ The decisive protection test confirms that denied requests never reach their pro
 
 Command: `.\.venv\Scripts\python.exe -m pytest -q`.
 
-Result: **49 passed, 1 skipped in 43.85 seconds**. Phase 5 added seven focused tests for requirement-profile validation, unverified classification, coverage arithmetic, JSON/Markdown/HTML export, HTML escaping, CLI paths/exit handling, synthetic Northstar demonstration, integration registry limits, and existing enforcement compatibility.
+Result: **49 passed, 1 skipped in 42.99 seconds**. Phase 5 added seven focused tests for requirement-profile validation, unverified classification, coverage arithmetic, JSON/Markdown/HTML export, HTML escaping, CLI paths/exit handling, synthetic Northstar demonstration, integration registry limits, and existing enforcement compatibility.
 
 Manual CLI evidence runs succeeded for a software-agency HTML report with a baseline comparison and an individual-developer Markdown report using the explicitly supplied synthetic YAML configuration. `warden demo` deliberately returns exit code 1 because it includes an explicitly labelled synthetic failed requirement; it generated JSON, Markdown, and offline HTML reports with PASS, FAIL, WARNING, and UNVERIFIED states.

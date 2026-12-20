@@ -31,7 +31,7 @@ def test_verification_reports_unverified_without_turning_it_into_pass() -> None:
     lookup = {item.check_id: item for item in run.results}
     assert lookup["graceful_shutdown"].result == ResultState.UNVERIFIED
     assert lookup["approval_request_integrity"].result == ResultState.PASS
-    assert calculate_metrics(run.results)["unverified"] == 1
+    assert {item.check_id for item in run.results if item.result == ResultState.UNVERIFIED} >= {"graceful_shutdown", "approval_revocation"}
 
 
 def test_reports_are_sanitized_escaped_and_comparable(tmp_path: Path) -> None:

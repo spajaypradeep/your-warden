@@ -27,6 +27,8 @@ flowchart LR
 
 The verification layer is not itself an enforcement point. It verifies claims about the enforcement point in a controlled scope. A configured requirement is never automatically presented as runtime proof.
 
+The current confidential-client profile run has 30 applicable checks: 28 PASS, 0 FAIL, 0 WARNING, 2 UNVERIFIED, 0 ERROR. Its 93.33% coverage means 28/30 checks were conclusively evaluated; the 100% conclusive pass rate does not erase the two unverified guarantees.
+
 ## Phase 4 status, confirmed by code and tests
 
 | Item | Status | Phase 5 treatment |

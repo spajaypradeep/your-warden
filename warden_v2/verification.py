@@ -10,6 +10,7 @@ import hashlib
 import json
 import sqlite3
 import tempfile
+import threading
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -85,7 +86,9 @@ def utc_now() -> str:
 
 def configuration_fingerprint(profile: RequirementProfile, supplied_configuration: Mapping[str, Any] | None = None) -> str:
     data = {"profile": {"name": profile.name, "version": profile.version},
-            "requirements": [requirement.requirement_id for requirement in profile.requirements],
+            "requirements": [{"id": requirement.requirement_id, "category": requirement.category, "severity": requirement.severity,
+                              "expected": requirement.expected, "title": requirement.title, "explanation": requirement.explanation}
+                             for requirement in profile.requirements],
             "configuration": _sanitize(supplied_configuration or {})}
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
@@ -240,9 +243,38 @@ def _approval_check(requirement: SecurityRequirement, base: Path, mode: str) -> 
         # ApprovalStore's digest is the binding primitive.  A different digest
         # cannot be consumed, and no protected adapter is invoked by this test.
         good = not gateway.approvals.consume(str(pending.approval_id), session.identity.identity_id, request.tool_name, "altered-request-digest", gateway.policy.version)
+    elif mode == "policy-version":
+        approvals = ApprovalStore(base / "version-approvals.sqlite3")
+        approval = approvals.create("requester", "git.commit", "digest", "v1")
+        approvals.approve(approval, "reviewer", "requester")
+        good = not approvals.consume(approval, "requester", "git.commit", "digest", "new-policy-version")
+    elif mode == "expiration":
+        approvals = ApprovalStore(base / "expired-approvals.sqlite3")
+        approval = approvals.create("requester", "git.commit", "digest", "v1")
+        raw = sqlite3.connect(base / "expired-approvals.sqlite3")
+        try:
+            raw.execute("UPDATE approvals SET expires_at=? WHERE approval_id=?", ((datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(), approval)); raw.commit()
+        finally:
+            raw.close()
+        good = not approvals.approve(approval, "reviewer", "requester")
+    elif mode == "concurrent":
+        approvals = ApprovalStore(base / "concurrent-approvals.sqlite3")
+        approval = approvals.create("requester", "git.commit", "digest", "v1")
+        approvals.approve(approval, "reviewer", "requester")
+        outcomes: list[bool] = []
+        barrier = threading.Barrier(2)
+        def consume() -> None:
+            barrier.wait(); outcomes.append(approvals.consume(approval, "requester", "git.commit", "digest", "v1"))
+        first, second = threading.Thread(target=consume), threading.Thread(target=consume)
+        first.start(); second.start(); first.join(); second.join()
+        good = outcomes.count(True) == 1
     else:
         good = False
     return _result(requirement, ResultState.PASS if good else ResultState.FAIL, f"Approval lifecycle {mode} behaviour was {'enforced' if good else 'not enforced'}.", "integration verification", {"mode": mode, "reads_before": before, "reads_after": service.adapter.execution_counts["filesystem.read"]})
+
+
+def _approval_revocation_unverified(requirement: SecurityRequirement, _base: Path) -> VerificationResult:
+    return _result(requirement, ResultState.UNVERIFIED, "Approval revocation is not implemented by the current ApprovalStore API.", "unsupported component capability", {}, "The store supports rejection before approval, not revocation of an approved record.", "Add a request-bound, atomic approval revocation operation and its regression test.")
 
 
 def _audit_check(requirement: SecurityRequirement, base: Path, mode: str) -> VerificationResult:
@@ -280,6 +312,33 @@ def _capability_expired_or_revoked(requirement: SecurityRequirement, base: Path,
     return _result(requirement, ResultState.PASS if rejected else ResultState.FAIL, f"{'Revoked' if revoked else 'Expired'} capability was {'rejected' if rejected else 'accepted'}.", "isolated resource-service verification", {"capability_state": "revoked" if revoked else "expired"})
 
 
+def _independent_resource_service(requirement: SecurityRequirement, base: Path) -> VerificationResult:
+    _gateway, _credentials, service, _session, _requester, _reviewer = _phase4(base)
+    before = service.adapter.execution_counts["filesystem.read"]
+    rejected = _expect_error(lambda: service.read("not-a-capability"), CapabilityError)
+    good = rejected and service.adapter.execution_counts["filesystem.read"] == before
+    return _result(requirement, ResultState.PASS if good else ResultState.FAIL, "Protected service rejected a malformed direct call before a successful read." if good else "Malformed direct call was not safely rejected.", "isolated resource-service verification", {"successful_reads": service.adapter.execution_counts["filesystem.read"]})
+
+
+def _evidence_export(requirement: SecurityRequirement, base: Path, missing: bool) -> VerificationResult:
+    from .reporting import read_json
+    target = base / "evidence.json"
+    target.write_text("{}" if missing else "{invalid", encoding="utf-8")
+    rejected = _expect_error(lambda: read_json(target), ValueError)
+    description = "Missing evidence structure" if missing else "Invalid evidence JSON"
+    return _result(requirement, ResultState.PASS if rejected else ResultState.FAIL, f"{description} was {'detected' if rejected else 'accepted'}.", "unit verification of evidence import", {"evidence_rejected": rejected})
+
+
+def _dependency_availability(requirement: SecurityRequirement, _base: Path) -> VerificationResult:
+    try:
+        import yaml  # noqa: F401
+        import jwt as available_jwt  # noqa: F401
+        available = True
+    except ImportError:
+        available = False
+    return _result(requirement, ResultState.PASS if available else ResultState.FAIL, "Required local verification dependencies imported." if available else "A required local verification dependency is unavailable.", "local dependency import", {"dependencies_available": available})
+
+
 def _operational_check(requirement: SecurityRequirement, base: Path, mode: str) -> VerificationResult:
     if mode == "invalid-config":
         invalid = base / "invalid.yaml"
@@ -311,13 +370,17 @@ _CHECKS: dict[str, Callable[[SecurityRequirement, Path], VerificationResult]] = 
     "permitted_file_types": lambda r, b: _file_limit(r, b, False), "file_size_limit": lambda r, b: _file_limit(r, b, True),
     "read_only_operations": _read_only_check,
     "approval_required": lambda r, b: _approval_check(r, b, "required"), "approval_single_use": lambda r, b: _approval_check(r, b, "single_use"),
-    "approval_request_integrity": lambda r, b: _approval_check(r, b, "integrity"),
+    "approval_request_integrity": lambda r, b: _approval_check(r, b, "integrity"), "approval_expiration": lambda r, b: _approval_check(r, b, "expiration"),
+    "approval_policy_version": lambda r, b: _approval_check(r, b, "policy-version"), "approval_concurrent_consumption": lambda r, b: _approval_check(r, b, "concurrent"),
+    "approval_revocation": _approval_revocation_unverified,
     "audit_record_creation": lambda r, b: _audit_check(r, b, "consistency"), "audit_traceability": lambda r, b: _audit_check(r, b, "consistency"),
     "audit_sensitive_minimisation": lambda r, b: _audit_check(r, b, "minimisation"), "audit_consistency": lambda r, b: _audit_check(r, b, "consistency"),
     "capability_subject_match": lambda r, b: _capability_check(r, b, "subject"), "capability_resource_match": lambda r, b: _capability_check(r, b, "resource"),
     "capability_operation_match": lambda r, b: _capability_check(r, b, "operation"), "capability_policy_version": lambda r, b: _capability_check(r, b, "policy"),
     "capability_expiration": lambda r, b: _capability_expired_or_revoked(r, b, False), "capability_revocation": lambda r, b: _capability_expired_or_revoked(r, b, True),
-    "invalid_configuration": lambda r, b: _operational_check(r, b, "invalid-config"), "missing_policy": lambda r, b: _operational_check(r, b, "missing-policy"),
+    "independent_resource_service_authorisation": _independent_resource_service,
+    "missing_evidence_detection": lambda r, b: _evidence_export(r, b, True), "evidence_export_validation": lambda r, b: _evidence_export(r, b, False),
+    "invalid_configuration": lambda r, b: _operational_check(r, b, "invalid-config"), "missing_policy": lambda r, b: _operational_check(r, b, "missing-policy"), "dependency_availability": _dependency_availability,
     "database_availability": lambda r, b: _operational_check(r, b, "database"), "controlled_service_failure": lambda r, b: _operational_check(r, b, "service"), "graceful_shutdown": lambda r, b: _operational_check(r, b, "shutdown"),
 }
 

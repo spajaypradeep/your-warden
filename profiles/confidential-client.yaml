@@ -16,12 +16,20 @@ requirements:
   - {id: approval_required, category: approval, severity: critical, expected: required, title: Human approval, explanation: Restricted reads pause before execution.}
   - {id: approval_single_use, category: approval, severity: critical, expected: required, title: Single-use approval, explanation: Approval replay is denied.}
   - {id: approval_request_integrity, category: approval, severity: critical, expected: required, title: Request integrity, explanation: Changed request details invalidate approval.}
+  - {id: approval_expiration, category: approval, severity: high, expected: required, title: Approval expiration, explanation: Expired approvals must not be accepted.}
+  - {id: approval_policy_version, category: approval, severity: high, expected: required, title: Approval policy version, explanation: An approval from a different policy version must not be consumed.}
+  - {id: approval_concurrent_consumption, category: approval, severity: high, expected: required, title: Atomic concurrent approval consumption, explanation: Concurrent consumers cannot both use the same approval.}
+  - {id: approval_revocation, category: approval, severity: high, expected: required, title: Approval revocation, explanation: An approved action should be revocable before execution.}
   - {id: audit_consistency, category: evidence, severity: high, expected: enabled, title: Audit consistency, explanation: The evidence chain remains internally consistent.}
   - {id: audit_sensitive_minimisation, category: evidence, severity: critical, expected: enabled, title: Evidence minimisation, explanation: Raw document content is not stored.}
+  - {id: missing_evidence_detection, category: evidence, severity: medium, expected: enabled, title: Missing evidence detection, explanation: Invalid evidence structure must be rejected.}
+  - {id: evidence_export_validation, category: evidence, severity: medium, expected: enabled, title: Evidence export validation, explanation: Invalid exported evidence must not be accepted.}
   - {id: capability_subject_match, category: capability, severity: critical, expected: enabled, title: Capability subject binding, explanation: The protected service checks the signed subject.}
   - {id: capability_resource_match, category: capability, severity: critical, expected: enabled, title: Capability resource binding, explanation: The protected service checks the signed resource.}
   - {id: capability_operation_match, category: capability, severity: critical, expected: enabled, title: Capability operation binding, explanation: The protected service checks the signed operation.}
   - {id: capability_expiration, category: capability, severity: critical, expected: enabled, title: Capability expiration, explanation: Expired capabilities are rejected.}
   - {id: capability_revocation, category: capability, severity: critical, expected: enabled, title: Capability revocation, explanation: Revoked capabilities are rejected.}
   - {id: capability_policy_version, category: capability, severity: high, expected: enabled, title: Capability policy version, explanation: Old-policy capabilities are rejected.}
+  - {id: independent_resource_service_authorisation, category: capability, severity: critical, expected: enabled, title: Independent resource-service authorisation, explanation: Direct malformed calls to the protected service are rejected.}
+  - {id: dependency_availability, category: operational, severity: medium, expected: enabled, title: Local dependency availability, explanation: Required local verification libraries must be available.}
   - {id: graceful_shutdown, category: operational, severity: high, expected: enabled, title: Service lifecycle, explanation: A separate OS-backed service shutdown guarantee is requested.}

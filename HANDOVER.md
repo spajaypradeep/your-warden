@@ -15,7 +15,7 @@ Your Warden is at Phase 5. The original V1 code is untouched. Phase 2 mock core,
 .\.venv\Scripts\python.exe warden.py demo --output-dir .\examples\northstar
 ```
 
-Latest full verification: 49 passed, 1 skipped in 43.85 seconds. The skip is symbolic-link creation denied by the current Windows environment.
+Latest full verification: 49 passed, 1 skipped in 42.99 seconds. The skip is symbolic-link creation denied by the current Windows environment.
 
 ## Key files
 
