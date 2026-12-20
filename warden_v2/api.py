@@ -111,6 +111,24 @@ class LocalSessions:
             return None
         return identity_id
 
+    def describe(self, token: str | None) -> dict[str, str | bool] | None:
+        """Return only display-safe metadata for an existing cookie session.
+
+        This supports a browser reload without asking the UI to retain a local
+        credential. It deliberately never creates, upgrades, or extends a
+        session and does not accept a development key.
+        """
+        if not token:
+            return None
+        record = self._sessions.get(token)
+        if record is None:
+            return None
+        identity_id, role, expires_at = record
+        if expires_at <= datetime.now(timezone.utc):
+            self._sessions.pop(token, None)
+            return None
+        return {"authenticated": True, "identity_id": identity_id, "role": role, "expires_at": expires_at.isoformat()}
+
 
 class ApiState:
     def __init__(self, base_dir: Path):
@@ -259,6 +277,11 @@ def create_app(base_dir: str | Path | None = None) -> FastAPI:
         token = state.sessions.create(identity_id, body.role)
         response.set_cookie(_COOKIE, token, httponly=True, samesite="strict", secure=False, max_age=1800, path="/api/v1")
         return {"status": "created", "role": body.role, "expires_in_seconds": "1800"}
+
+    @app.get("/api/v1/local-session")
+    def local_session_status(local_session: str | None = Cookie(default=None, alias=_COOKIE)) -> dict[str, str | bool]:
+        """Describe an existing HttpOnly session without exposing a credential."""
+        return state.sessions.describe(local_session) or {"authenticated": False}
 
     @app.get("/api/v1/system/status")
     def system_status(_identity: str = Depends(viewer)) -> dict[str, Any]:

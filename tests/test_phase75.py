@@ -100,6 +100,11 @@ def test_versioned_api_authentication_pagination_and_real_persisted_data(tmp_pat
     client = TestClient(create_app(tmp_path / "api"))
     viewer = {"X-Warden-Client-Key": "student-agent-key"}
     reviewer = {"X-Warden-Approval-Key": "local-reviewer-key"}
+
+    assert client.get("/api/v1/local-session").json() == {"authenticated": False}
+    session = client.post("/api/v1/local-session", headers=reviewer, json={"role": "reviewer"})
+    assert session.status_code == 200
+    assert client.get("/api/v1/local-session").json()["role"] == "reviewer"
     assert client.get("/api/v1/health").status_code == 200
     assert client.get("/api/v1/overview").status_code == 401
     assert client.get("/api/v1/overview", headers=viewer).status_code == 200
