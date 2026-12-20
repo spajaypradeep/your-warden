@@ -67,3 +67,7 @@ Command: `.\.venv\Scripts\python.exe -m pytest -q`.
 Result: **54 passed, 1 skipped in 64.63 seconds**. Phase 6 adds tests for schema migration, valid/repeated/consumed approval revocation, concurrent consume/revoke transitions, approval event evidence, documented provider fixture parsing/redaction, unsupported configurations, CLI help/doctor/assessment, and verification-engine approval-revocation evidence.
 
 Packaging evidence: a local dependency-free `pip install . --no-deps` built and installed `your-warden 0.6.0` outside the Codex filesystem sandbox, after the sandbox itself blocked pip's ephemeral cache write. The installed `warden.exe --version`, `python -m warden_v2 --version`, `warden doctor`, and Codex assessment command executed successfully.
+
+## Phase 7 final validation
+
+Result: **55 passed, 1 skipped in 36.26 seconds**. The new lifecycle test starts a Your Warden child process over temporary synthetic state, waits for authenticated readiness, performs one capability-mediated read, confirms traversal denial, performs controlled shutdown, and confirms later reads fail closed.

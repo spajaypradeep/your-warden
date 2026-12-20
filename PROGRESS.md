@@ -87,3 +87,9 @@
 ## Milestone 13 — Phase 6 verification
 
 - Full suite: 54 passed, 1 skipped in 64.63 seconds. Phase 6 focused tests cover revocation lifecycle/concurrency/schema events, provider parsing/redaction, unsupported extension handling, CLI doctor/help/assessment, and verification-engine revocation evidence.
+
+## Milestone 14 — Phase 7 process resource boundary
+
+- Baseline: 54 passed, 1 skipped in 23.78 seconds; branch `codex/phase7-isolation` created.
+- Added a temporary, localhost-only synthetic resource child process with independent capability validation, per-demo service credential, readiness, controlled shutdown, and fail-closed unavailability behavior.
+- Focused lifecycle test passed. OS service identity, Docker runtime isolation, and hash-chain mirroring of approval lifecycle events remain explicitly unverified/pending.

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Your Warden is at Phase 6. The original V1 code is untouched. Phase 2–5 work remains, with packaging, approval revocation, diagnostics, and explicit-file provider assessment added.
+Your Warden is at Phase 7. The original V1 code is untouched. Phase 2–6 work remains, with a separate synthetic resource child-process demonstration added.
 
 ## Verified commands
 
@@ -15,7 +15,7 @@ Your Warden is at Phase 6. The original V1 code is untouched. Phase 2–5 work r
 .\.venv\Scripts\python.exe warden.py demo --output-dir .\examples\northstar
 ```
 
-Latest full verification: 54 passed, 1 skipped in 64.63 seconds. The skip is symbolic-link creation denied by the current Windows environment.
+Latest full verification: 55 passed, 1 skipped in 36.26 seconds. The skip is symbolic-link creation denied by the current Windows environment.
 
 ## Key files
 
