@@ -23,7 +23,7 @@ Statuses are based on source inspection and commands run in this workspace.
 | P1 | 7.5 | Dashboard handover contract | `docs/dashboard/*` and generated `openapi.json` | React implementation is Phase 8 | API test + schema export | IMPLEMENTED_AND_VERIFIED |
 | P2 | 7.5 | Benchmarks | `benchmark_phase75.py`, actual report values | Not a load/capacity claim | benchmark run | IMPLEMENTED_AND_VERIFIED |
 | P2 | 7.5 | Learning material | 18 lessons, catch-up guide and viva | Founder practice remains required | document review | IMPLEMENTED_AND_VERIFIED |
-| P2 | 7.5 | Final reports/handover | Phase report, checklist, test/performance/readiness docs | Final checkpoint and final regression command remain before handoff | final validation record | IMPLEMENTED; FINAL_CHECKPOINT_PENDING |
+| P2 | 7.5 | Final reports/handover | Phase report, checklist, test/performance/readiness docs | None within local prototype scope | final regression record + checkpoint `1fd12a2` | IMPLEMENTED_AND_VERIFIED |
 | Scope limit | 7.5 | Windows OS identity / ACL / service install | No administrator action taken | Administrator must perform and independently test it | Manual opt-in guide | ENVIRONMENT_BLOCKED / FUTURE_PRODUCT_FEATURE |
 | Scope limit | 5/6 | Third-party coding-agent runtime certification | Parsers only inspect explicitly supplied configuration | Separate opt-in compatibility tests | Provider documentation + parser tests | OUT_OF_SCOPE for Phase 7.5 local prototype |
 | Scope limit | 8 | React dashboard | No frontend is being built | Phase 8 implementation | N/A | FUTURE_PRODUCT_FEATURE |

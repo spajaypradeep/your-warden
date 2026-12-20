@@ -3,9 +3,9 @@
 ## Current Phase 7.5 state
 
 Branch: `codex/phase7-5-backend-completion`. The V1 repository was not changed.
-The foundation checkpoint is `a6cbf8b`; a final Phase 7.5 checkpoint is pending
-after this handover record is reviewed. Preserve both checkpoints and do not
-discard the current uncommitted work.
+The foundation checkpoint is `a6cbf8b`; the completed Phase 7.5 checkpoint is
+`1fd12a2`. Preserve both checkpoints. The expected working tree after this
+handover-record commit is clean; runtime evidence remains ignored under `work/`.
 
 The enforcement core now has deterministic policy, trusted local identity,
 request-bound approvals, a durable lifecycle outbox, idempotent hash-chain audit
