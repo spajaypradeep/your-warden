@@ -338,9 +338,9 @@ def _run_isolation_demo() -> dict[str, object]:
             _identifier, token = credentials.provision("phase4-agent")
             session = credentials.authenticate(token, "cli-isolation-demo")
             allowed = gateway.handle(session, ToolRequest("protected.filesystem.read", {"workspace": "protected-workspace", "relative_path": "approved.txt"}))
-            reads_after_allow = service.adapter.execution_counts["protected.filesystem.read"]
+            reads_after_allow = gateway.adapters.execution_counts["protected.filesystem.read"]
             denied = gateway.handle(session, ToolRequest("protected.filesystem.read", {"workspace": "protected-workspace", "relative_path": "../outside.txt"}))
-            reads_after_denial = service.adapter.execution_counts["protected.filesystem.read"]
+            reads_after_denial = gateway.adapters.execution_counts["protected.filesystem.read"]
             service.stop()
             unavailable = gateway.handle(session, ToolRequest("protected.filesystem.read", {"workspace": "protected-workspace", "relative_path": "approved.txt"}))
             return {"synthetic": True, "separate_process_started": True, "allowed_status": allowed.execution_status.value, "denied_status": denied.execution_status.value, "unavailable_status": unavailable.execution_status.value, "protected_reads_after_allow": reads_after_allow, "protected_reads_after_denial": reads_after_denial, "denial_zero_additional_execution": reads_after_allow == reads_after_denial, "audit_chain_valid": gateway.audit.verify_chain(), "os_identity_isolation": "UNVERIFIED", "docker_runtime_isolation": "UNVERIFIED"}

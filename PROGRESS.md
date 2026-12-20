@@ -93,3 +93,42 @@
 - Baseline: 54 passed, 1 skipped in 23.78 seconds; branch `codex/phase7-isolation` created.
 - Added a temporary, localhost-only synthetic resource child process with independent capability validation, per-demo service credential, readiness, controlled shutdown, and fail-closed unavailability behavior.
 - Focused lifecycle test passed. OS service identity, Docker runtime isolation, and hash-chain mirroring of approval lifecycle events remain explicitly unverified/pending.
+
+## Milestone 15 — Phase 7.5 backend completion
+
+- Baseline from `1ca8c1b`: 55 passed, 1 skipped in 37.11s. Branch: `codex/phase7-5-backend-completion`.
+- Added approval schema v3/audit schema v2, transactional lifecycle outbox,
+  idempotent audit projection, pre-execution intent evidence, migration and
+  audit-outage fail-closed tests.
+- Added local `/api/v1` dashboard backend with local viewer/reviewer sessions,
+  pagination, request IDs, OpenAPI export, verification/report persistence and
+  no arbitrary host-path execution route.
+- Added synthetic service controls, guided `warden init`, expanded CLI, offline
+  report context sections, Compose demonstration, wheel data fixes, benchmark,
+  dashboard contracts and founder learning material.
+
+## Milestone 16 — Phase 7.5 validation
+
+- Full suite: **63 passed, 1 skipped, 1 dependency deprecation warning in
+  87.43s**. The preserved skip is Windows symbolic-link permission.
+- Compose static configuration passed; Docker runtime is blocked by Desktop named
+  pipe permissions. Clean dependency installation is blocked by PyPI DNS.
+- Wheel 0.7.0 built successfully after correcting a stale backend metadata
+  version; installed console/module/native verification succeeded outside the
+  source checkout with existing dependencies. `warden demo full` completed with
+  intentional exit code 1 because it visibly includes a synthetic FAIL.
+
+## Milestone 17 — Phase 7.5 final package and regression evidence
+
+- Regenerated `docs/dashboard/openapi.json` from the live FastAPI application
+  and compiled the enforcement package/tests.
+- Final regression: **63 passed, 1 skipped, 1 dependency deprecation warning in
+  86.52s**. The preserved skip is Windows symbolic-link permission.
+- Built the exact current 0.7.0 wheel with the offline project backend; verified
+  bundled policy/profile/provider assets and reinstalled it with `--no-deps`.
+  Outside the source checkout, version, doctor, profile listing, and verification
+  commands succeeded.
+- The rebuilt package's `demo full` created agency, provider, isolation, audit,
+  and offline HTML evidence. It returned 1 only for the intentional synthetic
+  failed control. Docker daemon and PyPI DNS were not retried because their
+  environment blockers did not change.

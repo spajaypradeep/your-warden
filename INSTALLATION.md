@@ -1,12 +1,29 @@
 # Installation
 
-Tested interpreter: Python 3.13 on Windows 11. Python 3.12+ is declared.
+Target: Python 3.12+ on Windows 11. Development evidence used Python 3.13.15.
+Use a project-local virtual environment, never a system-wide install.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\warden.exe --version
-.\.venv\Scripts\python.exe -m warden_v2 --version
+.\venv\Scripts\python.exe -m pip install .
+.\venv\Scripts\warden.exe --version
+.\venv\Scripts\warden.exe doctor
+.\venv\Scripts\warden.exe init --directory . --non-interactive
 ```
 
-The package has a standard-library PEP 517 backend because the development venv lacked setuptools and could not resolve PyPI. It is sufficient for this pure-Python prototype; replace it with a maintained backend once normal dependency installation is available. `warden.cmd` and `python warden.py` remain source-checkout launchers.
+Phase 7.5 built `your_warden-0.7.0-py3-none-any.whl` and installed it with
+`--no-deps`. The installed console and module were exercised outside the source
+checkout using already available dependencies. The package includes profiles,
+policies and synthetic provider fixtures.
+
+## Offline workflow
+
+This environment could not resolve PyPI, so clean dependency installation is
+unverified. On a connected trusted machine, create a reviewed wheelhouse:
+
+```powershell
+python -m pip download --dest .\wheelhouse -r requirements.txt
+.\venv\Scripts\python.exe -m pip install --no-index --find-links .\wheelhouse .\your_warden-0.7.0-py3-none-any.whl
+```
+
+Do not claim a clean install passed until that workflow succeeds on the target.

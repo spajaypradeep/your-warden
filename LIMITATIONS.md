@@ -12,3 +12,10 @@
 - Phase 5 requirement profiles and reports are local synthetic verification artifacts, not compliance certification, penetration testing, or proof of third-party client enforcement. A profile can be valid while a requested guarantee is still `UNVERIFIED`.
 - The generic configuration assessment reads only an explicitly supplied YAML/JSON file and redacts likely sensitive values. It does not understand vendor-specific semantic configuration or verify that an installed tool applied the file.
 - The included Windows launcher is tested; editable packaging could not be completed in the current offline virtual environment because its build backend was unavailable. This is a distribution limitation, not a security control.
+
+## Phase 7.5 additions
+
+- Approval/audit projection is retry-safe, but separate SQLite files cannot form one distributed atomic transaction. A failed projection remains pending; approved adapter execution fails closed after consumption when the projection cannot complete.
+- The new local API uses development identity keys or short-lived in-memory sessions. It has no TLS, persisted session store, rate limiting, CSRF protection, user management, key rotation, or hardened dashboard bootstrap.
+- Docker Compose configuration was statically validated only. Docker Desktop daemon access was denied, so container build, mounts, user IDs, health checks and runtime shutdown are unverified.
+- A clean virtual environment could install the local wheel with `--no-deps`, but normal dependency installation could not resolve PyPI DNS. The installed wheel was validated using the existing dependency environment outside the source directory; this is not a clean dependency-install proof.

@@ -147,7 +147,7 @@ class ApiState:
                 raw = read_json(path)
             except ValueError:
                 continue
-            identifier = hashlib.sha256(path.name.encode("utf-8")).hexdigest()[:16]
+            identifier = path.stem
             records.append({"id": identifier, "path": path, "profile": raw.get("profile", {}), "timestamp": raw.get("timestamp"), "metrics": raw.get("metrics") or calculate_metrics_from_raw(raw), "result_count": len(raw.get("results", []))})
         return records
 
@@ -299,7 +299,10 @@ def create_app(base_dir: str | Path | None = None) -> FastAPI:
             report_path = write_html(run, state.state_dir / "reports" / f"{identifier}.html")
         elif body.report_format == "markdown":
             report_path = write_markdown(run, state.state_dir / "reports" / f"{identifier}.md")
-        return {"id": identifier, "timestamp": run.timestamp, "profile": run.profile_name, "metrics": calculate_metrics(run.results), "evidence_id": hashlib.sha256(evidence.name.encode()).hexdigest()[:16], "report": report_path.name if report_path else None, "request_id": request.state.request_id}
+        report_id = None
+        if report_path is not None:
+            report_id = next((item["id"] for item in state.reports() if item["name"] == report_path.name), None)
+        return {"id": identifier, "timestamp": run.timestamp, "profile": run.profile_name, "metrics": calculate_metrics(run.results), "evidence_id": identifier, "report_id": report_id, "request_id": request.state.request_id}
 
     @app.get("/api/v1/verifications", response_model=Page)
     def list_verifications(limit: int = 25, offset: int = 0, _identity: str = Depends(viewer)) -> dict[str, Any]:

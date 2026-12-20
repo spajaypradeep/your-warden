@@ -29,3 +29,19 @@ The implementation is model-independent because policy evaluation is data/rule b
 ## Deliberate data handling
 
 File content is returned only from the synthetic filesystem adapter to its caller after authorization and is bounded to 4 KiB. It is not added to audit records. HTTP payloads and commit messages are represented only by SHA-256 digests in canonical arguments. The prototype has no classifier or content scanner because action authorization does not depend on model judgement.
+
+## Phase 7.5 consistency and dashboard scope
+
+Approval transitions and their outbox events commit in one SQLite transaction.
+The audit-chain projector uses the source event ID for idempotency, so replaying
+an undelivered outbox event does not create duplicate audit evidence. If an
+approval has been consumed but its lifecycle event cannot be projected before
+execution, the gateway fails closed and does not call the adapter. The final
+post-execution event cannot be made atomic with an arbitrary external side
+effect; that limitation is deliberately visible in `LIMITATIONS.md`.
+
+The local dashboard API uses trusted local viewer/reviewer credentials or a
+short-lived in-memory loopback session. It has no production login provider,
+TLS termination, CSRF defence, rate limiting, durable session store, or key
+rotation. It is therefore a dashboard integration contract, not a public API
+security claim.

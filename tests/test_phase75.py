@@ -121,6 +121,8 @@ def test_versioned_api_authentication_pagination_and_real_persisted_data(tmp_pat
     listed = client.get("/api/v1/verifications", headers=viewer).json()
     assert listed["total"] == 1
     stored_id = listed["items"][0]["id"]
+    assert stored_id == verification_id
+    assert client.get(f"/api/v1/verifications/{verification_id}", headers=viewer).status_code == 200
     assert client.get(f"/api/v1/verifications/{stored_id}/results", headers=viewer).status_code == 200
     reports = client.get("/api/v1/reports", headers=viewer).json()
     assert reports["total"] == 1
@@ -143,6 +145,13 @@ def test_cli_init_and_synthetic_service_lifecycle(tmp_path: Path) -> None:
     finally:
         stopped = runner.invoke(app, ["service", "stop", "--directory", str(tmp_path)])
         assert stopped.exit_code == 0, stopped.output
+
+
+def test_cli_isolation_verification_reports_denial_without_extra_execution(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["isolation", "verify", "--output", str(tmp_path / "isolation.json")])
+    assert result.exit_code == 0, result.output
+    assert '"denial_zero_additional_execution": true' in result.output
+    assert (tmp_path / "isolation.json").is_file()
 
 
 def test_local_wheel_builder_includes_runtime_policy_and_demo_data(tmp_path: Path) -> None:

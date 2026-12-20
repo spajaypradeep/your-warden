@@ -74,3 +74,11 @@ The verification CLI tests only temporary synthetic fixtures and Your Warden's o
 ## Phase 6 first-user flow
 
 Install locally, run `warden doctor`, initialize a selected project, assess an explicitly selected provider configuration, then generate native evidence. Claude Code, Codex, and Gemini parsers describe configuration declarations only; none is a third-party runtime verification. See [QUICKSTART.md](QUICKSTART.md), [INSTALLATION.md](INSTALLATION.md), and [PHASE_6_REPORT.md](PHASE_6_REPORT.md).
+
+## Phase 7.5 backend foundation
+
+Version 0.7.0 adds approval lifecycle projection into the audit hash chain, a
+local `/api/v1` dashboard backend, reviewer/viewer authorization, expanded CLI
+commands, a synthetic Compose demonstration, package-data checks, and offline
+reporting extensions. The narrow enforcement claim is unchanged: a denied
+request does not invoke an adapter exposed only through Your Warden.

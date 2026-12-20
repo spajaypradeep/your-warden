@@ -71,3 +71,27 @@ Packaging evidence: a local dependency-free `pip install . --no-deps` built and 
 ## Phase 7 final validation
 
 Result: **55 passed, 1 skipped in 36.26 seconds**. The new lifecycle test starts a Your Warden child process over temporary synthetic state, waits for authenticated readiness, performs one capability-mediated read, confirms traversal denial, performs controlled shutdown, and confirms later reads fail closed.
+
+## Phase 7.5 final validation
+
+Command: `./.venv/Scripts/python.exe -m pytest -q`.
+
+Result: **63 passed, 1 skipped, 1 warning in 86.52 seconds**. The existing
+skip is Windows symbolic-link creation without permission. The warning is a
+Starlette TestClient deprecation emitted by the installed dependency; it is not
+counted as a test failure.
+
+New Phase 7.5 tests cover approval lifecycle outbox projection, idempotent
+delivery, audit-store outage fail-closed behavior, legacy schema migration, API
+authentication/validation/pagination/persisted verification/report access,
+guided init, synthetic service lifecycle, isolation evidence, packaged resource
+inclusion, and Compose static security constraints. Docker runtime remains
+unverified because the local Docker named pipe was inaccessible.
+
+Final package check: the exact locally built `your-warden 0.7.0` wheel was
+force-reinstalled with `--no-deps` into the existing isolated environment. From
+an outside-source working directory, `warden --version`, `warden doctor`,
+`warden profiles list`, and `warden verify --profile software-agency --format
+json` all returned successfully. The full synthetic demo also completed from
+the rebuilt package; its status 1 is the documented intentional synthetic FAIL,
+not a runtime exception.

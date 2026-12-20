@@ -52,3 +52,22 @@ An approval cannot be used by another identity, another tool, a changed request,
 `app.py` binds no public transport itself; run Uvicorn with `--host 127.0.0.1`. Its agent endpoint accepts a local client key and its administration endpoints require a separate approval-authority key. `mcp_server.py` offers three wrapper tools but calls the same gateway. It is a transport adapter, not another policy engine.
 
 Phase 3 adds `mcp_real_server.py`, an official Python MCP SDK stdio server that advertises only a real synthetic-filesystem read tool. `mcp_client_demo.py` is a distinct process client and verifies discovery and structured invocation over the actual protocol.
+
+## Phase 7.5 local dashboard boundary
+
+```mermaid
+flowchart LR
+  UI[Future local React UI] -->|localhost, session or dev key| API[/api/v1 FastAPI/]
+  API --> Core[Existing gateway, approvals and audit core]
+  API --> Evidence[Bounded local verification/report evidence]
+  Core --> Policy[Deterministic policy engine]
+  Core --> Adapter[Registered protected adapter]
+  Policy -->|DENY| Stop[No adapter execution]
+  Adapter --> Audit[SQLite audit chain]
+```
+
+The API is a presentation and evidence boundary, not a replacement enforcement
+path. It does not expose an arbitrary file-read or generic tool-execution
+endpoint. It uses the existing policy, approval, audit, and adapter components;
+the future dashboard must not reimplement authorization logic in JavaScript.
+`docs/dashboard/openapi.json` is generated from the live application factory.

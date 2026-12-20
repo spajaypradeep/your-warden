@@ -1,35 +1,41 @@
 # Handover
 
-## Current state
+## Current Phase 7.5 state
 
-Your Warden is at Phase 7. The original V1 code is untouched. Phase 2–6 work remains, with a separate synthetic resource child-process demonstration added.
+Branch: `codex/phase7-5-backend-completion`. The V1 repository was not changed.
+The foundation checkpoint is `a6cbf8b`; a final Phase 7.5 checkpoint is pending
+after this handover record is reviewed. Preserve both checkpoints and do not
+discard the current uncommitted work.
 
-## Verified commands
+The enforcement core now has deterministic policy, trusted local identity,
+request-bound approvals, a durable lifecycle outbox, idempotent hash-chain audit
+projection, capability-checked synthetic resource service, local API, and tests.
+The strongest verified statement remains: a denied request does not invoke a
+registered protected adapter; tests use execution counters to demonstrate this.
+
+## Latest results
+
+- Full test suite: **63 passed, 1 skipped, 1 warning in 86.52s**.
+- Phase 7.5 focused tests: 8 passed.
+- Docker Compose static config: passed. Docker runtime: blocked by Desktop pipe permission.
+- Exact 0.7.0 wheel: rebuilt, installed with `--no-deps`, and validated outside source using existing dependencies.
+- Clean dependency installation: blocked by PyPI DNS.
+- Full synthetic demo: rebuilt package generated all evidence including
+  isolation JSON and offline HTML; exit 1 expected due intentional synthetic FAIL.
+
+## Resume commands
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe demo_phase4.py
-.\.venv\Scripts\python.exe mcp_phase4_client.py
-.\.venv\Scripts\python.exe benchmark_phase4.py
-.\.venv\Scripts\python.exe warden.py verify --profile software-agency
-.\.venv\Scripts\python.exe warden.py demo --output-dir .\examples\northstar
+.\venv\Scripts\python.exe -m pytest -q
+.\venv\Scripts\python.exe export_openapi.py
+.\venv\Scripts\warden.exe demo full --output-dir .\work\northstar-phase75
+.\venv\Scripts\python.exe benchmark_phase75.py --samples 10 --output .\work\performance.json
+docker compose -f compose.yaml --profile demo config
 ```
 
-Latest full verification: 55 passed, 1 skipped in 36.26 seconds. The skip is symbolic-link creation denied by the current Windows environment.
+## Explicit limits
 
-## Key files
-
-- `warden_v2/gateway.py`: central decision/action path and capability issue hook.
-- `warden_v2/capabilities.py`: standard Ed25519 JWT issue/verify/revocation/consumption.
-- `warden_v2/resource_service.py`: independent capability check before protected filesystem read.
-- `warden_v2/phase4_runtime.py`: synthetic setup; gateway identity has no root path.
-- `tests/test_phase4.py`: capability and resource-service regression tests.
-- `warden_v2/verification.py`: temporary synthetic continuous verification checks.
-- `warden_v2/reporting.py`: sanitized local evidence formats and baseline comparison.
-- `warden_v2/cli.py`: local CLI; use `python warden.py` or `warden.cmd` on Windows.
-- `warden_v2/providers.py`: explicit-file Claude Code, Codex, Gemini CLI inventories.
-- `warden_v2/approvals.py`: versioned SQLite schema and approval revocation lifecycle.
-
-## Next safe step
-
-Build a separately deployed resource-service IPC adapter with OS-backed identity and add provider report sections/HTML assessment rendering. Do not claim OS/Docker isolation or third-party runtime compatibility until manual, recorded tests exist. Read `PHASE_6_REPORT.md`, `PHASE_6_CHECKLIST.md`, `PROGRESS.md`, and `SECURITY_GUARANTEES.md` before changing the boundary.
+Do not claim Docker runtime isolation, Windows OS identity/ACL isolation, clean
+dependency install, provider runtime enforcement, or production readiness. Read
+`PHASE_7_5_MASTER_CHECKLIST.md`, `LIMITATIONS.md`, and
+`DASHBOARD_READINESS_REPORT.md` before widening any claim.
