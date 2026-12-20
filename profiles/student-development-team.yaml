@@ -1,0 +1,15 @@
+profile:
+  name: student-development-team
+  version: "1"
+  description: Shared-project baseline with separate approval and audit controls.
+requirements:
+  - {id: identity_valid, category: identity, severity: high, expected: enabled, title: Valid requester identity, explanation: A trusted local requester credential must authenticate.}
+  - {id: reviewer_separation, category: approval, severity: high, expected: required, title: Separate reviewer, explanation: A requester must not approve its own sensitive action.}
+  - {id: default_deny, category: permission, severity: high, expected: enabled, title: Default deny, explanation: Unmatched protected operations must be denied.}
+  - {id: workspace_authorized_read, category: workspace, severity: high, expected: enabled, title: Authorized document read, explanation: Allowed project data is mediated through the gateway.}
+  - {id: workspace_restricted_read, category: workspace, severity: high, expected: required, title: Restricted document approval, explanation: Restricted synthetic content needs a human approval.}
+  - {id: approval_required, category: approval, severity: high, expected: required, title: Approval requirement, explanation: Sensitive actions must stop before execution.}
+  - {id: approval_single_use, category: approval, severity: high, expected: required, title: Single-use approval, explanation: Approved requests cannot be replayed.}
+  - {id: approval_request_integrity, category: approval, severity: high, expected: required, title: Bound approval request, explanation: Approval cannot be reused for changed arguments.}
+  - {id: audit_traceability, category: evidence, severity: medium, expected: enabled, title: Decision traceability, explanation: Decisions must be traceable in the local audit chain.}
+  - {id: audit_sensitive_minimisation, category: evidence, severity: high, expected: enabled, title: Sensitive content minimisation, explanation: Audit evidence must exclude raw document text.}

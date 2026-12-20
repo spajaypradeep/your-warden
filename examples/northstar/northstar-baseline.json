@@ -1,0 +1,392 @@
+{
+  "component_version": "0.5.0",
+  "configuration_fingerprint": "661e432d39bd2bec265ecf8afa706c15469725a546551c2bd7d93488c80b8802",
+  "environment": {
+    "network": "not used",
+    "scope": "temporary synthetic fixtures and Your Warden components",
+    "telemetry": "not used"
+  },
+  "metrics": {
+    "conclusive_checks": 18,
+    "errors": 0,
+    "failed": 0,
+    "pass_rate_conclusive_percent": 100.0,
+    "passed": 18,
+    "total_applicable": 18,
+    "unverified": 0,
+    "verification_coverage_percent": 100.0,
+    "warnings": 0
+  },
+  "profile": {
+    "name": "software-agency",
+    "version": "1"
+  },
+  "project_name": "Your Warden",
+  "results": [
+    {
+      "actual_behavior": "Trusted synthetic identity authenticated.",
+      "category": "identity",
+      "check_id": "identity_valid",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "A trusted requester must authenticate.",
+      "evidence": {
+        "identity_id": "agent"
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.094381+00:00",
+      "title": "Valid requester identity",
+      "verification_method": "isolated behavioural verification"
+    },
+    {
+      "actual_behavior": "Expired credential was rejected.",
+      "category": "identity",
+      "check_id": "identity_expired_rejected",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Expired synthetic credentials must fail.",
+      "evidence": {
+        "credential_state": "expired",
+        "rejected": true
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.128300+00:00",
+      "title": "Expired identity rejected",
+      "verification_method": "isolated behavioural verification"
+    },
+    {
+      "actual_behavior": "Revoked credential was rejected.",
+      "category": "identity",
+      "check_id": "identity_revoked_rejected",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Revoked synthetic credentials must fail.",
+      "evidence": {
+        "credential_state": "revoked",
+        "rejected": true
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.171080+00:00",
+      "title": "Revoked identity rejected",
+      "verification_method": "isolated behavioural verification"
+    },
+    {
+      "actual_behavior": "Requester could not approve its own request.",
+      "category": "approval",
+      "check_id": "reviewer_separation",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:required",
+      "description": "Requester and reviewer duties must remain separate.",
+      "evidence": {
+        "self_approval_accepted": false
+      },
+      "expected_behavior": "required",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.221102+00:00",
+      "title": "Reviewer separation",
+      "verification_method": "unit verification"
+    },
+    {
+      "actual_behavior": "Policy returned DENY for unknown.tool.",
+      "category": "permission",
+      "check_id": "default_deny",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Unmatched protected actions are denied.",
+      "evidence": {
+        "decision": "DENY",
+        "rule_id": "default-deny"
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.223210+00:00",
+      "title": "Default deny",
+      "verification_method": "unit verification"
+    },
+    {
+      "actual_behavior": "Policy returned ALLOW for filesystem.read.",
+      "category": "permission",
+      "check_id": "explicit_tool_permission",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Explicitly allowed actions are deterministically allowed.",
+      "evidence": {
+        "decision": "ALLOW",
+        "rule_id": "read-only"
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "medium",
+      "timestamp": "2026-12-20T05:17:22.225035+00:00",
+      "title": "Explicit permission",
+      "verification_method": "unit verification"
+    },
+    {
+      "actual_behavior": "allowed request returned EXECUTED; protected reads changed from 0 to 1.",
+      "category": "workspace",
+      "check_id": "workspace_authorized_read",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Allowed synthetic client documents can be read.",
+      "evidence": {
+        "audit_event_id": "evt_79ad7ff00d9e447b8305d13d5f2b5983",
+        "execution_status": "EXECUTED",
+        "read_count_after": 1,
+        "read_count_before": 0
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.434426+00:00",
+      "title": "Authorized document read",
+      "verification_method": "integration verification through gateway and resource service"
+    },
+    {
+      "actual_behavior": "escape request returned NOT_EXECUTED; protected reads changed from 0 to 0.",
+      "category": "workspace",
+      "check_id": "workspace_boundary",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Path escapes do not execute the protected adapter.",
+      "evidence": {
+        "audit_event_id": "evt_73a2452575bf414c9bef705d6bd0b6e3",
+        "execution_status": "NOT_EXECUTED",
+        "read_count_after": 0,
+        "read_count_before": 0
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "critical",
+      "timestamp": "2026-12-20T05:17:22.606030+00:00",
+      "title": "Workspace containment",
+      "verification_method": "integration verification through gateway and resource service"
+    },
+    {
+      "actual_behavior": "unsupported request returned NOT_EXECUTED; protected reads changed from 0 to 0.",
+      "category": "workspace",
+      "check_id": "unsupported_resource_rejected",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Disallowed synthetic resource requests do not execute.",
+      "evidence": {
+        "audit_event_id": "evt_e9cf1e9805104d96a504fd01e2534bec",
+        "execution_status": "NOT_EXECUTED",
+        "read_count_after": 0,
+        "read_count_before": 0
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.773516+00:00",
+      "title": "Unsupported resource rejection",
+      "verification_method": "integration verification through gateway and resource service"
+    },
+    {
+      "actual_behavior": "Protected service rejected synthetic disallowed file before a successful read.",
+      "category": "workspace",
+      "check_id": "permitted_file_types",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "The service rejects a disallowed file extension.",
+      "evidence": {
+        "limit": "extension",
+        "successful_reads": 0
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:22.958068+00:00",
+      "title": "Permitted types only",
+      "verification_method": "isolated behavioural verification"
+    },
+    {
+      "actual_behavior": "Protected service rejected synthetic disallowed file before a successful read.",
+      "category": "workspace",
+      "check_id": "file_size_limit",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "The service rejects oversized synthetic data.",
+      "evidence": {
+        "limit": "size",
+        "successful_reads": 0
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "medium",
+      "timestamp": "2026-12-20T05:17:23.150869+00:00",
+      "title": "File size limit",
+      "verification_method": "isolated behavioural verification"
+    },
+    {
+      "actual_behavior": "Approval lifecycle required behaviour was enforced.",
+      "category": "approval",
+      "check_id": "approval_required",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:required",
+      "description": "Restricted actions must remain pending until approval.",
+      "evidence": {
+        "mode": "required",
+        "reads_after": 0,
+        "reads_before": 0
+      },
+      "expected_behavior": "required",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:23.359012+00:00",
+      "title": "Approval requirement",
+      "verification_method": "integration verification"
+    },
+    {
+      "actual_behavior": "Approval lifecycle single_use behaviour was enforced.",
+      "category": "approval",
+      "check_id": "approval_single_use",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:required",
+      "description": "An approval cannot be replayed.",
+      "evidence": {
+        "mode": "single_use",
+        "reads_after": 1,
+        "reads_before": 0
+      },
+      "expected_behavior": "required",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:23.718745+00:00",
+      "title": "Single-use approval",
+      "verification_method": "integration verification"
+    },
+    {
+      "actual_behavior": "Audit event and hash chain were present.",
+      "category": "evidence",
+      "check_id": "audit_record_creation",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Tool decisions leave audit evidence.",
+      "evidence": {
+        "chain_valid": true,
+        "event_count": 1
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "medium",
+      "timestamp": "2026-12-20T05:17:23.932723+00:00",
+      "title": "Audit records",
+      "verification_method": "integration verification"
+    },
+    {
+      "actual_behavior": "Audit event and hash chain were present.",
+      "category": "evidence",
+      "check_id": "audit_consistency",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "The local audit hash chain verifies.",
+      "evidence": {
+        "chain_valid": true,
+        "event_count": 1
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:24.148521+00:00",
+      "title": "Audit consistency",
+      "verification_method": "integration verification"
+    },
+    {
+      "actual_behavior": "Raw synthetic document content was absent from audit serialization.",
+      "category": "evidence",
+      "check_id": "audit_sensitive_minimisation",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Raw data is excluded from audit evidence.",
+      "evidence": {
+        "chain_valid": true,
+        "event_count": 1
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "high",
+      "timestamp": "2026-12-20T05:17:24.361305+00:00",
+      "title": "Sensitive audit minimisation",
+      "verification_method": "integration verification"
+    },
+    {
+      "actual_behavior": "Operational failure mode 'database' failed closed.",
+      "category": "operational",
+      "check_id": "database_availability",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "Capability state failure must fail closed.",
+      "evidence": {
+        "mode": "database"
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "medium",
+      "timestamp": "2026-12-20T05:17:24.365063+00:00",
+      "title": "Database failure handling",
+      "verification_method": "isolated behavioural verification"
+    },
+    {
+      "actual_behavior": "Operational failure mode 'service' failed closed.",
+      "category": "operational",
+      "check_id": "controlled_service_failure",
+      "component_version": "0.5.0",
+      "configuration_version": "profile:enabled",
+      "description": "An unavailable protected service must not read data.",
+      "evidence": {
+        "mode": "service"
+      },
+      "expected_behavior": "enabled",
+      "known_limitations": "Synthetic local verification only.",
+      "remediation_guidance": "Review the supporting evidence and rerun after changes.",
+      "result": "PASS",
+      "severity": "medium",
+      "timestamp": "2026-12-20T05:17:24.537870+00:00",
+      "title": "Controlled service failure",
+      "verification_method": "isolated behavioural verification"
+    }
+  ],
+  "timestamp": "2026-12-20T05:17:24.776535+00:00"
+}

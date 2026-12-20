@@ -1,0 +1,8 @@
+# Synthetic configuration only. Explicitly provide this file with --config.
+provider: synthetic-mcp-client
+project: northstar-aster
+permissions:
+  workspace: read-only
+  approval: required-for-restricted-read
+audit: enabled
+credentials: synthetic-placeholder-never-a-real-secret

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Your Warden is at Phase 4. The original V1 code is untouched. Phase 2 mock core, Phase 3 real synthetic filesystem/MCP flow, and Phase 4 capability/resource-service flow coexist.
+Your Warden is at Phase 5. The original V1 code is untouched. Phase 2 mock core, Phase 3 real synthetic filesystem/MCP flow, Phase 4 capability/resource-service flow, and Phase 5 verification/evidence flow coexist.
 
 ## Verified commands
 
@@ -11,9 +11,11 @@ Your Warden is at Phase 4. The original V1 code is untouched. Phase 2 mock core,
 .\.venv\Scripts\python.exe demo_phase4.py
 .\.venv\Scripts\python.exe mcp_phase4_client.py
 .\.venv\Scripts\python.exe benchmark_phase4.py
+.\.venv\Scripts\python.exe warden.py verify --profile software-agency
+.\.venv\Scripts\python.exe warden.py demo --output-dir .\examples\northstar
 ```
 
-Latest known Phase 4 verification: 42 passed, 1 skipped in 15.45 seconds. The skip is symbolic-link creation denied by the current Windows environment.
+Latest full verification: 49 passed, 1 skipped in 43.85 seconds. The skip is symbolic-link creation denied by the current Windows environment.
 
 ## Key files
 
@@ -22,7 +24,10 @@ Latest known Phase 4 verification: 42 passed, 1 skipped in 15.45 seconds. The sk
 - `warden_v2/resource_service.py`: independent capability check before protected filesystem read.
 - `warden_v2/phase4_runtime.py`: synthetic setup; gateway identity has no root path.
 - `tests/test_phase4.py`: capability and resource-service regression tests.
+- `warden_v2/verification.py`: temporary synthetic continuous verification checks.
+- `warden_v2/reporting.py`: sanitized local evidence formats and baseline comparison.
+- `warden_v2/cli.py`: local CLI; use `python warden.py` or `warden.cmd` on Windows.
 
 ## Next safe step
 
-Build a separately deployed resource-service IPC adapter with OS-backed identity and real endpoint integration. Do not claim OS/Docker isolation until a manual Windows/Docker deployment test is executed and recorded. Read `PROGRESS.md`, `SECURITY_GUARANTEES.md`, and `DOCKER_DEMO.md` before changing the boundary.
+Build a separately deployed resource-service IPC adapter with OS-backed identity, then add opt-in read-only third-party configuration adapters with versioned synthetic fixtures. Do not claim OS/Docker isolation or third-party runtime compatibility until manual, recorded tests exist. Read `docs/PHASE_5_REPORT.md`, `PHASE_5_CHECKLIST.md`, `PROGRESS.md`, and `SECURITY_GUARANTEES.md` before changing the boundary.

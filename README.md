@@ -1,4 +1,4 @@
-# Your Warden — local enforcement prototype
+# Your Warden — local enforcement and continuous verification prototype
 
 Your Warden is a local, model-independent authorization prototype for AI-agent tool calls. It is intentionally separate from V1. It does not ask a model to decide whether an action is safe: a deterministic policy engine authorizes, denies, or requires a separate human approval before a protected adapter can execute.
 
@@ -14,6 +14,7 @@ This is a demonstrator, not a production-ready security product. It uses only sy
 - Hash-chained SQLite audit records with no raw request bodies or document text.
 - Local FastAPI interface and official-SDK MCP stdio server/client that use the same gateway.
 - Three policy examples, real synthetic filesystem demonstration, and no LLM or paid API requirement.
+- Phase 5 local verification profiles, reproducible synthetic checks, configuration fingerprints/baseline comparison, and sanitized JSON/Markdown/offline HTML evidence reports.
 
 ```mermaid
 flowchart LR
@@ -35,6 +36,9 @@ cd outputs\your-warden-v2
 .\.venv\Scripts\python.exe demo.py
 .\.venv\Scripts\python.exe demo_real.py
 .\.venv\Scripts\python.exe mcp_client_demo.py
+.\.venv\Scripts\python.exe warden.py profiles list
+.\.venv\Scripts\python.exe warden.py verify --profile software-agency --format html --output .\agency-evidence.html
+.\.venv\Scripts\python.exe warden.py demo --output-dir .\examples\northstar
 .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8001
 ```
 
@@ -62,3 +66,7 @@ your-warden-v2/
 ## Security claim, precisely stated
 
 When a request reaches this gateway and only the gateway exposes the protected adapter, a denied request does not invoke that adapter. The automated suite verifies this using adapter counters. The prototype cannot protect direct OS/network tools outside the gateway or an administrator who changes its local configuration.
+
+## Phase 5 evidence claim
+
+The verification CLI tests only temporary synthetic fixtures and Your Warden's own components. Its `PASS` result means the documented synthetic method observed the expected behavior; it does not certify third-party coding agents, a real customer environment, Docker runtime isolation, or operating-system containment. `UNVERIFIED` results remain deliberately visible. See [docs/PHASE_5_REPORT.md](docs/PHASE_5_REPORT.md) and [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md).

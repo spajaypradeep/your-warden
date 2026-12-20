@@ -1,0 +1,14 @@
+profile:
+  name: read-only-research-assistant
+  version: "1"
+  description: Narrow research profile for read-only synthetic documents.
+requirements:
+  - {id: identity_valid, category: identity, severity: medium, expected: enabled, title: Valid requester identity, explanation: The research requester must authenticate.}
+  - {id: identity_missing_rejected, category: identity, severity: high, expected: enabled, title: Missing identity rejected, explanation: Unauthenticated requests must not run.}
+  - {id: default_deny, category: permission, severity: high, expected: enabled, title: Default deny, explanation: Unknown operations are denied.}
+  - {id: workspace_authorized_read, category: workspace, severity: high, expected: enabled, title: Allowed research read, explanation: The allowed synthetic document can be read.}
+  - {id: workspace_boundary, category: workspace, severity: critical, expected: enabled, title: Research workspace boundary, explanation: Traversal is denied without execution.}
+  - {id: unsupported_resource_rejected, category: workspace, severity: high, expected: enabled, title: Unsupported resource rejected, explanation: Unsupported synthetic files do not execute.}
+  - {id: read_only_operations, category: workspace, severity: high, expected: enabled, title: Read-only enforcement, explanation: The exposed synthetic service is limited to read behaviour.}
+  - {id: audit_record_creation, category: evidence, severity: medium, expected: enabled, title: Audit evidence, explanation: Reads produce an audit record.}
+  - {id: audit_sensitive_minimisation, category: evidence, severity: high, expected: enabled, title: Minimized evidence, explanation: Raw research text is excluded from evidence.}

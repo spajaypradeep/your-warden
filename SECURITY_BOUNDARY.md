@@ -30,3 +30,7 @@ No universal protection or production readiness is claimed.
 ## Phase 4 extension
 
 For `protected.filesystem.read`, the gateway has only a workspace label. It issues a signed capability after policy/approval; the protected service independently verifies audience, subject, resource, operation, expiry, policy version, revocation, and single use before accessing its configured root. This is an implemented code boundary, not yet an operating-system process boundary in the local runtime. See `SECURITY_GUARANTEES.md` for the implementation status table.
+
+## Phase 5 verification extension
+
+The verification engine is outside the authorization decision path. It constructs fresh synthetic fixtures and invokes Your Warden's own components to collect bounded evidence. It does not scan installed coding agents, personal paths, client repositories, external products, or production services. Therefore a Phase 5 PASS proves only the named local synthetic method observed the expected behavior; it neither widens the Phase 4 enforcement boundary nor proves operating-system containment. Unsupported checks remain `UNVERIFIED`.

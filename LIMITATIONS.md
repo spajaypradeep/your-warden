@@ -9,3 +9,6 @@
 - There is no authentication rate limiting, TLS, multi-user identity provider, key rotation, encrypted storage, policy signature, concurrency load test, formal schema version migration, or dashboard.
 - Policy reload is an in-memory administrative method, not a hardened management API. Invalid policies must be rejected before replacement; this prototype provides strict parsing but not signed rollout.
 - The Phase 3 official SDK MCP lifecycle is tested over stdio, but only with the local synthetic tool and test client; it is not compatibility certification for every external MCP host.
+- Phase 5 requirement profiles and reports are local synthetic verification artifacts, not compliance certification, penetration testing, or proof of third-party client enforcement. A profile can be valid while a requested guarantee is still `UNVERIFIED`.
+- The generic configuration assessment reads only an explicitly supplied YAML/JSON file and redacts likely sensitive values. It does not understand vendor-specific semantic configuration or verify that an installed tool applied the file.
+- The included Windows launcher is tested; editable packaging could not be completed in the current offline virtual environment because its build backend was unavailable. This is a distribution limitation, not a security control.

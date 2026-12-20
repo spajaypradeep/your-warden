@@ -51,3 +51,11 @@ Command: `.\.venv\Scripts\python.exe -m pytest -q`.
 Result: **42 passed, 1 skipped in 15.45 seconds**. Phase 4 adds signed capability issue and verification, expiration, revocation, scope/subject/resource binding, single-use consumption, policy-version invalidation, service unavailability, audit minimization, and official MCP stdio discovery tests. The one skip is still the environment-dependent Windows symbolic-link creation test; it is not counted as a pass.
 
 The decisive protection test confirms that denied requests never reach their protected adapter. In the Phase 4 reviewer demonstration, the protected resource read count stayed unchanged for denied, pending-approval, expired, revoked, and malformed-capability cases. Only one ordinary allowed read and one separately approved read executed.
+
+## Phase 5 final validation
+
+Command: `.\.venv\Scripts\python.exe -m pytest -q`.
+
+Result: **49 passed, 1 skipped in 43.85 seconds**. Phase 5 added seven focused tests for requirement-profile validation, unverified classification, coverage arithmetic, JSON/Markdown/HTML export, HTML escaping, CLI paths/exit handling, synthetic Northstar demonstration, integration registry limits, and existing enforcement compatibility.
+
+Manual CLI evidence runs succeeded for a software-agency HTML report with a baseline comparison and an individual-developer Markdown report using the explicitly supplied synthetic YAML configuration. `warden demo` deliberately returns exit code 1 because it includes an explicitly labelled synthetic failed requirement; it generated JSON, Markdown, and offline HTML reports with PASS, FAIL, WARNING, and UNVERIFIED states.

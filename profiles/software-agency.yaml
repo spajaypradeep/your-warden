@@ -1,0 +1,23 @@
+profile:
+  name: software-agency
+  version: "1"
+  description: Agency baseline for multiple confidential synthetic client projects and reviewable evidence.
+requirements:
+  - {id: identity_valid, category: identity, severity: high, expected: enabled, title: Valid requester identity, explanation: A trusted requester must authenticate.}
+  - {id: identity_expired_rejected, category: identity, severity: high, expected: enabled, title: Expired identity rejected, explanation: Expired synthetic credentials must fail.}
+  - {id: identity_revoked_rejected, category: identity, severity: high, expected: enabled, title: Revoked identity rejected, explanation: Revoked synthetic credentials must fail.}
+  - {id: reviewer_separation, category: approval, severity: high, expected: required, title: Reviewer separation, explanation: Requester and reviewer duties must remain separate.}
+  - {id: default_deny, category: permission, severity: high, expected: enabled, title: Default deny, explanation: Unmatched protected actions are denied.}
+  - {id: explicit_tool_permission, category: permission, severity: medium, expected: enabled, title: Explicit permission, explanation: Explicitly allowed actions are deterministically allowed.}
+  - {id: workspace_authorized_read, category: workspace, severity: high, expected: enabled, title: Authorized document read, explanation: Allowed synthetic client documents can be read.}
+  - {id: workspace_boundary, category: workspace, severity: critical, expected: enabled, title: Workspace containment, explanation: Path escapes do not execute the protected adapter.}
+  - {id: unsupported_resource_rejected, category: workspace, severity: high, expected: enabled, title: Unsupported resource rejection, explanation: Disallowed synthetic resource requests do not execute.}
+  - {id: permitted_file_types, category: workspace, severity: high, expected: enabled, title: Permitted types only, explanation: The service rejects a disallowed file extension.}
+  - {id: file_size_limit, category: workspace, severity: medium, expected: enabled, title: File size limit, explanation: The service rejects oversized synthetic data.}
+  - {id: approval_required, category: approval, severity: high, expected: required, title: Approval requirement, explanation: Restricted actions must remain pending until approval.}
+  - {id: approval_single_use, category: approval, severity: high, expected: required, title: Single-use approval, explanation: An approval cannot be replayed.}
+  - {id: audit_record_creation, category: evidence, severity: medium, expected: enabled, title: Audit records, explanation: Tool decisions leave audit evidence.}
+  - {id: audit_consistency, category: evidence, severity: high, expected: enabled, title: Audit consistency, explanation: The local audit hash chain verifies.}
+  - {id: audit_sensitive_minimisation, category: evidence, severity: high, expected: enabled, title: Sensitive audit minimisation, explanation: Raw data is excluded from audit evidence.}
+  - {id: database_availability, category: operational, severity: medium, expected: enabled, title: Database failure handling, explanation: Capability state failure must fail closed.}
+  - {id: controlled_service_failure, category: operational, severity: medium, expected: enabled, title: Controlled service failure, explanation: An unavailable protected service must not read data.}

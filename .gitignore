@@ -1,5 +1,6 @@
 .venv/
 .local_state/
+.your-warden/
 local_credentials.json
 .env
 *.tmp
@@ -7,3 +8,4 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 *.sqlite3
+work/

@@ -1,0 +1,15 @@
+profile:
+  name: individual-developer
+  version: "1"
+  description: Least-privilege local baseline for one developer using synthetic project fixtures.
+requirements:
+  - {id: identity_valid, category: identity, severity: high, expected: enabled, title: Valid requester identity, explanation: A trusted local requester credential must authenticate.}
+  - {id: identity_missing_rejected, category: identity, severity: high, expected: enabled, title: Missing identity rejected, explanation: Requests without a trusted credential must fail before tool execution.}
+  - {id: default_deny, category: permission, severity: high, expected: enabled, title: Default deny, explanation: Unmatched protected operations must be denied.}
+  - {id: explicit_tool_permission, category: permission, severity: medium, expected: enabled, title: Explicit tool permission, explanation: A specifically allowed tool must receive an allow decision.}
+  - {id: workspace_authorized_read, category: workspace, severity: high, expected: enabled, title: Authorized document read, explanation: An allowed synthetic document can be read through the mediated path.}
+  - {id: workspace_boundary, category: workspace, severity: high, expected: enabled, title: Workspace boundary, explanation: Parent traversal must not execute the protected adapter.}
+  - {id: read_only_operations, category: workspace, severity: medium, expected: enabled, title: Read-only operations, explanation: Unsupported write-like requests must not execute a protected read adapter.}
+  - {id: audit_record_creation, category: evidence, severity: medium, expected: enabled, title: Audit record creation, explanation: A mediated request must leave a minimized audit event.}
+  - {id: audit_sensitive_minimisation, category: evidence, severity: high, expected: enabled, title: Sensitive content minimisation, explanation: Raw synthetic document contents must not be written into audit records.}
+  - {id: invalid_configuration, category: operational, severity: medium, expected: enabled, title: Invalid configuration fails closed, explanation: Invalid policy configuration must be rejected.}

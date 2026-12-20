@@ -1,0 +1,25 @@
+# Example only: copy deliberately into a repository workflow if desired.
+name: Your Warden synthetic verification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python warden.py verify --profile software-agency --format json --output evidence.json
+      - run: python warden.py report evidence.json --format markdown --output verification-summary.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: your-warden-synthetic-evidence
+          path: |
+            evidence.json
+            verification-summary.md

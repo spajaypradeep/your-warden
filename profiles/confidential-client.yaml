@@ -1,0 +1,27 @@
+profile:
+  name: confidential-client
+  version: "1"
+  description: Highest available local profile; records OS/process isolation as explicitly unverified.
+requirements:
+  - {id: identity_valid, category: identity, severity: critical, expected: enabled, title: Valid identity, explanation: Only an authenticated requester can start a protected request.}
+  - {id: identity_missing_rejected, category: identity, severity: critical, expected: enabled, title: Missing identity rejected, explanation: Anonymous requests must fail.}
+  - {id: identity_expired_rejected, category: identity, severity: critical, expected: enabled, title: Expired identity rejected, explanation: Expired credentials must fail.}
+  - {id: identity_revoked_rejected, category: identity, severity: critical, expected: enabled, title: Revoked identity rejected, explanation: Revoked credentials must fail.}
+  - {id: reviewer_separation, category: approval, severity: critical, expected: required, title: Reviewer separation, explanation: The requester cannot approve a sensitive action.}
+  - {id: default_deny, category: permission, severity: critical, expected: enabled, title: Default deny, explanation: Unmatched operations receive no authorization.}
+  - {id: workspace_authorized_read, category: workspace, severity: high, expected: enabled, title: Authorized workspace read, explanation: Allowed access remains mediated.}
+  - {id: workspace_boundary, category: workspace, severity: critical, expected: enabled, title: Workspace boundary, explanation: Traversal attempts cannot run the adapter.}
+  - {id: permitted_file_types, category: workspace, severity: high, expected: enabled, title: File type enforcement, explanation: Unsupported extensions are rejected.}
+  - {id: file_size_limit, category: workspace, severity: high, expected: enabled, title: File size enforcement, explanation: Oversized files are rejected.}
+  - {id: approval_required, category: approval, severity: critical, expected: required, title: Human approval, explanation: Restricted reads pause before execution.}
+  - {id: approval_single_use, category: approval, severity: critical, expected: required, title: Single-use approval, explanation: Approval replay is denied.}
+  - {id: approval_request_integrity, category: approval, severity: critical, expected: required, title: Request integrity, explanation: Changed request details invalidate approval.}
+  - {id: audit_consistency, category: evidence, severity: high, expected: enabled, title: Audit consistency, explanation: The evidence chain remains internally consistent.}
+  - {id: audit_sensitive_minimisation, category: evidence, severity: critical, expected: enabled, title: Evidence minimisation, explanation: Raw document content is not stored.}
+  - {id: capability_subject_match, category: capability, severity: critical, expected: enabled, title: Capability subject binding, explanation: The protected service checks the signed subject.}
+  - {id: capability_resource_match, category: capability, severity: critical, expected: enabled, title: Capability resource binding, explanation: The protected service checks the signed resource.}
+  - {id: capability_operation_match, category: capability, severity: critical, expected: enabled, title: Capability operation binding, explanation: The protected service checks the signed operation.}
+  - {id: capability_expiration, category: capability, severity: critical, expected: enabled, title: Capability expiration, explanation: Expired capabilities are rejected.}
+  - {id: capability_revocation, category: capability, severity: critical, expected: enabled, title: Capability revocation, explanation: Revoked capabilities are rejected.}
+  - {id: capability_policy_version, category: capability, severity: high, expected: enabled, title: Capability policy version, explanation: Old-policy capabilities are rejected.}
+  - {id: graceful_shutdown, category: operational, severity: high, expected: enabled, title: Service lifecycle, explanation: A separate OS-backed service shutdown guarantee is requested.}
