@@ -17,18 +17,29 @@ from rich.console import Console
 from rich.table import Table
 
 from .assessment import AssessmentError, load_explicit_configuration
+from .models import ExecutionStatus, ToolRequest
+from .phase7_runtime import open_phase7_runtime
+from .service_control import SyntheticServiceManager
 from .integrations import integration_registry
-from .providers import ProviderAssessmentError, assess as assess_provider
+from .providers import ProviderAssessmentError, assess as assess_provider, example_provider_directory
 from .reporting import compare_runs, read_json, write_html, write_json, write_markdown
 from .requirements import RequirementProfileError, list_builtin_profiles, load_builtin_profile
 from .verification import ResultState, VerificationResult, VerificationRun, calculate_metrics, run_verification, utc_now
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 app = typer.Typer(name="warden", help="Your Warden: local continuous security verification for AI-agent tool boundaries.", no_args_is_help=True, invoke_without_command=True)
 profiles_app = typer.Typer(help="Inspect bundled security requirement profiles.", no_args_is_help=True)
 integrations_app = typer.Typer(help="Inspect read-only integration compatibility declarations.", no_args_is_help=True)
+service_app = typer.Typer(help="Control only the optional synthetic resource-service demonstration.", no_args_is_help=True)
+isolation_app = typer.Typer(help="Inspect or exercise synthetic process-isolation evidence.", no_args_is_help=True)
+audit_app = typer.Typer(help="Inspect local hash-chain audit evidence.", no_args_is_help=True)
+approvals_app = typer.Typer(help="Reviewer-authorized approval lifecycle operations.", no_args_is_help=True)
 app.add_typer(profiles_app, name="profiles")
 app.add_typer(integrations_app, name="integrations")
+app.add_typer(service_app, name="service")
+app.add_typer(isolation_app, name="isolation")
+app.add_typer(audit_app, name="audit")
+app.add_typer(approvals_app, name="approvals")
 console = Console()
 
 
@@ -66,12 +77,61 @@ def root(version: bool = typer.Option(False, "--version", help="Show Your Warden
 
 
 @app.command()
-def init(directory: Path = typer.Option(Path("."), "--directory", file_okay=False, help="Project directory in which to create .your-warden state.")) -> None:
-    """Create only local report/history directories; never inspect unrelated paths."""
+def init(
+    directory: Path = typer.Option(Path("."), "--directory", file_okay=False, help="Selected project directory for .your-warden state."),
+    profile: Optional[str] = typer.Option(None, "--profile", help="Bundled requirement profile; defaults to individual-developer."),
+    verification_mode: str = typer.Option("synthetic", "--verification-mode", help="Only 'synthetic' is currently supported."),
+    provider: Optional[str] = typer.Option(None, "--provider", help="Optional declared-config provider: claude-code, codex, gemini-cli, generic."),
+    report_format: str = typer.Option("html", "--report-format", help="Preferred report format: json, markdown, or html."),
+    run_demo: bool = typer.Option(False, "--run-demo", help="Run one synthetic verification after setup."),
+    non_interactive: bool = typer.Option(False, "--non-interactive", help="Use supplied/default values; suitable for CI."),
+    force: bool = typer.Option(False, "--force", help="Replace only Your Warden onboarding preferences after confirmation."),
+) -> None:
+    """Guide safe local setup without searching personal directories or overwriting state silently."""
     state = _state_dir(directory.resolve())
-    (state / "history").mkdir(parents=True, exist_ok=True)
-    (state / "reports").mkdir(parents=True, exist_ok=True)
+    if verification_mode != "synthetic":
+        console.print("Configuration error: only the local synthetic verification mode is available.", style="red")
+        raise typer.Exit(2)
+    if report_format not in {"json", "markdown", "html"}:
+        console.print("Configuration error: --report-format must be json, markdown, or html.", style="red")
+        raise typer.Exit(2)
+    providers = {"claude-code", "codex", "gemini-cli", "generic"}
+    if provider and provider not in providers:
+        console.print("Configuration error: provider must be claude-code, codex, gemini-cli, or generic.", style="red")
+        raise typer.Exit(2)
+    available = list_builtin_profiles()
+    if not non_interactive:
+        console.print("Your Warden is a local, model-independent verifier for synthetic tool-boundary evidence.")
+        profile = typer.prompt("Requirement profile", default=profile or "individual-developer")
+        verification_mode = typer.prompt("Verification mode", default=verification_mode)
+        if verification_mode != "synthetic":
+            console.print("Only synthetic mode is implemented; no provider process or personal directory will be inspected.", style="yellow")
+            raise typer.Exit(2)
+        provider = typer.prompt("Optional provider declaration (blank for none)", default=provider or "", show_default=False) or None
+        report_format = typer.prompt("Preferred report format", default=report_format)
+        console.print("Privacy: local state contains sanitized evidence only. No telemetry, external API, or automatic configuration discovery is used.")
+        run_demo = run_demo or typer.confirm("Run a synthetic verification now?", default=False)
+    profile = profile or "individual-developer"
+    if profile not in available:
+        console.print(f"Configuration error: unknown profile '{profile}'. Available: {', '.join(available)}.", style="red")
+        raise typer.Exit(2)
+    preferences = state / "onboarding.json"
+    if preferences.exists() and not force:
+        if non_interactive:
+            console.print(f"Configuration error: {preferences} already exists; use --force to replace onboarding preferences.", style="red")
+            raise typer.Exit(2)
+        if not typer.confirm("Existing onboarding preferences found. Replace them?", default=False):
+            console.print("Setup cancelled; existing configuration was not changed.")
+            raise typer.Exit(0)
+    for name in ("history", "reports", "assessments"):
+        (state / name).mkdir(parents=True, exist_ok=True)
+    preferences.write_text(json.dumps({"profile": profile, "verification_mode": verification_mode, "provider": provider, "report_format": report_format, "privacy": "local-only; no automatic discovery or telemetry"}, indent=2, sort_keys=True), encoding="utf-8")
     console.print(f"Initialized local Your Warden state at {state}.")
+    if run_demo:
+        run = run_verification(load_builtin_profile(profile))
+        output = write_json(run, state / "reports" / "onboarding-synthetic-verification.json")
+        console.print(f"Synthetic verification completed: {output}")
+    console.print(f"Next: warden verify --profile {profile}; warden doctor; warden profiles show {profile}.")
 
 
 @app.command()
@@ -103,6 +163,17 @@ def profiles_list() -> None:
         profile = load_builtin_profile(name)
         table.add_row(name, profile.description)
     console.print(table)
+
+
+@profiles_app.command("show")
+def profiles_show(profile: str = typer.Argument(..., help="Bundled profile identifier.")) -> None:
+    """Show all declared requirements without running them."""
+    try:
+        selected = load_builtin_profile(profile)
+    except RequirementProfileError as exc:
+        console.print(f"Configuration error: {exc}", style="red")
+        raise typer.Exit(2)
+    console.print_json(json.dumps({"name": selected.name, "version": selected.version, "description": selected.description, "requirements": [item.__dict__ for item in selected.requirements]}, indent=2))
 
 
 @app.command()
@@ -220,11 +291,180 @@ def assess(provider: str = typer.Option(..., "--provider", help="claude-code, co
     console.print(target)
 
 
+def _gateway_for(directory: Path):
+    """Open only explicitly selected local state; never search for installations."""
+    from .runtime import build_runtime
+    return build_runtime(_state_dir(directory.resolve()))
+
+
+def _reviewer_for(directory: Path, reviewer_key: str):
+    gateway, identities = _gateway_for(directory)
+    try:
+        reviewer = identities.authenticate_approver(reviewer_key)
+    except Exception as exc:
+        console.print("Authorisation error: a trusted reviewer key is required for this administrative action.", style="red")
+        raise typer.Exit(2) from exc
+    return gateway, reviewer
+
+
+@service_app.command("status")
+def service_status(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Report state of the opt-in synthetic child resource service."""
+    console.print_json(json.dumps(SyntheticServiceManager(_state_dir(directory.resolve())).status(), indent=2, sort_keys=True))
+
+
+@service_app.command("start")
+def service_start(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Start a localhost-only child process owning a generated synthetic workspace."""
+    try:
+        status = SyntheticServiceManager(_state_dir(directory.resolve())).start()
+    except Exception as exc:
+        console.print(f"Service error: {type(exc).__name__}: {exc}; synthetic service was not started.", style="red")
+        raise typer.Exit(4) from exc
+    console.print_json(json.dumps(status, indent=2, sort_keys=True))
+
+
+@service_app.command("stop")
+def service_stop(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Request a graceful shutdown of only this project-created synthetic service."""
+    console.print_json(json.dumps(SyntheticServiceManager(_state_dir(directory.resolve())).stop(), indent=2, sort_keys=True))
+
+
+def _run_isolation_demo() -> dict[str, object]:
+    """Exercise the actual Phase 7 child-process flow in a disposable directory."""
+    with tempfile.TemporaryDirectory(prefix="your-warden-isolation-demo-") as temporary:
+        gateway, credentials, service = open_phase7_runtime(Path(temporary))
+        try:
+            _identifier, token = credentials.provision("phase4-agent")
+            session = credentials.authenticate(token, "cli-isolation-demo")
+            allowed = gateway.handle(session, ToolRequest("protected.filesystem.read", {"workspace": "protected-workspace", "relative_path": "approved.txt"}))
+            reads_after_allow = service.adapter.execution_counts["protected.filesystem.read"]
+            denied = gateway.handle(session, ToolRequest("protected.filesystem.read", {"workspace": "protected-workspace", "relative_path": "../outside.txt"}))
+            reads_after_denial = service.adapter.execution_counts["protected.filesystem.read"]
+            service.stop()
+            unavailable = gateway.handle(session, ToolRequest("protected.filesystem.read", {"workspace": "protected-workspace", "relative_path": "approved.txt"}))
+            return {"synthetic": True, "separate_process_started": True, "allowed_status": allowed.execution_status.value, "denied_status": denied.execution_status.value, "unavailable_status": unavailable.execution_status.value, "protected_reads_after_allow": reads_after_allow, "protected_reads_after_denial": reads_after_denial, "denial_zero_additional_execution": reads_after_allow == reads_after_denial, "audit_chain_valid": gateway.audit.verify_chain(), "os_identity_isolation": "UNVERIFIED", "docker_runtime_isolation": "UNVERIFIED"}
+        finally:
+            service.stop()
+
+
+@isolation_app.command("status")
+def isolation_status(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Show the current managed-service state and explicit boundary limitations."""
+    current = SyntheticServiceManager(_state_dir(directory.resolve())).status()
+    current.update({"os_identity_isolation": "UNVERIFIED", "docker_runtime_isolation": "UNVERIFIED", "guarantee": "The Phase 7 test proves a synthetic separate child process, not a Windows account or container boundary."})
+    console.print_json(json.dumps(current, indent=2, sort_keys=True))
+
+
+@isolation_app.command("verify")
+def isolation_verify(output: Optional[Path] = typer.Option(None, "--output", help="Optional JSON evidence path.")) -> None:
+    """Run a disposable, capability-mediated synthetic process-isolation check."""
+    evidence = _run_isolation_demo()
+    if output:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(evidence, indent=2, sort_keys=True), encoding="utf-8")
+    console.print_json(json.dumps(evidence, indent=2, sort_keys=True))
+    if evidence["allowed_status"] != "EXECUTED" or evidence["denied_status"] != "NOT_EXECUTED" or not evidence["denial_zero_additional_execution"]:
+        raise typer.Exit(1)
+
+
+@audit_app.command("summary")
+def audit_summary(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Display local audit count, decision groups, integrity and pending outbox work."""
+    gateway, _identities = _gateway_for(directory)
+    projection = gateway.reconcile_approval_audit()
+    summary = gateway.audit.summary()
+    summary["approval_audit_projection"] = {"delivered": projection.delivered, "pending": projection.pending, "errors": list(projection.errors)}
+    console.print_json(json.dumps(summary, indent=2, sort_keys=True))
+
+
+@audit_app.command("verify")
+def audit_verify(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Verify the local hash chain; this is tamper-evident, not tamper-proof."""
+    gateway, _identities = _gateway_for(directory)
+    valid = gateway.audit.verify_chain()
+    console.print_json(json.dumps({"chain_valid": valid, "limitation": "A privileged local administrator can rewrite all records and hashes."}, indent=2))
+    if not valid:
+        raise typer.Exit(1)
+
+
+@audit_app.command("export")
+def audit_export(output: Path = typer.Option(..., "--output", help="New JSON export path."), directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Export only sanitized stored evidence, never raw documents or credentials."""
+    gateway, _identities = _gateway_for(directory)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps({"exported_at": utc_now(), "events": gateway.audit.list_events(limit=500), "chain_valid": gateway.audit.verify_chain()}, indent=2, sort_keys=True), encoding="utf-8")
+    console.print(output)
+
+
+@approvals_app.command("list")
+def approvals_list(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """List lifecycle records; viewing causes expiry transitions to be projected."""
+    gateway, _identities = _gateway_for(directory)
+    console.print_json(json.dumps(gateway.list_approvals(), indent=2, sort_keys=True))
+
+
+@approvals_app.command("show")
+def approvals_show(approval_id: str = typer.Argument(...), directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Show one approval and its durable lifecycle/outbox records."""
+    gateway, _identities = _gateway_for(directory)
+    row = gateway.approvals.get(approval_id)
+    if row is None:
+        console.print("Approval not found.", style="red")
+        raise typer.Exit(2)
+    console.print_json(json.dumps({"approval": row, "events": gateway.approvals.events(approval_id)}, indent=2, sort_keys=True))
+
+
+def _approval_admin_action(action: str, approval_id: str, reviewer_key: str, directory: Path, reason: str) -> None:
+    gateway, reviewer = _reviewer_for(directory, reviewer_key)
+    correlation = f"cli_{uuid4_hex()}"
+    if action == "approve":
+        changed, projection = gateway.approve_approval(approval_id, reviewer.identity_id, correlation)
+    elif action == "reject":
+        changed, projection = gateway.reject_approval(approval_id, reviewer.identity_id, reason, correlation)
+    else:
+        changed, projection = gateway.revoke_approval(approval_id, reviewer.identity_id, reason, correlation)
+    console.print_json(json.dumps({"changed": changed, "approval_id": approval_id, "projection": {"delivered": projection.delivered, "pending": projection.pending, "errors": list(projection.errors)}}, indent=2, sort_keys=True))
+    if not changed:
+        raise typer.Exit(1)
+
+
+def uuid4_hex() -> str:
+    import uuid
+    return uuid.uuid4().hex
+
+
+@approvals_app.command("approve")
+def approvals_approve(approval_id: str = typer.Argument(...), reviewer_key: str = typer.Option(..., "--reviewer-key", help="Trusted reviewer credential; never supply a requester credential."), directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Approve a pending request only as a mapped reviewer identity."""
+    _approval_admin_action("approve", approval_id, reviewer_key, directory, "Approved by trusted local reviewer")
+
+
+@approvals_app.command("reject")
+def approvals_reject(approval_id: str = typer.Argument(...), reviewer_key: str = typer.Option(..., "--reviewer-key"), reason: str = typer.Option("Rejected by trusted reviewer", "--reason", max=200), directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Reject a pending request only as a mapped reviewer identity."""
+    _approval_admin_action("reject", approval_id, reviewer_key, directory, reason)
+
+
+@approvals_app.command("revoke")
+def approvals_revoke(approval_id: str = typer.Argument(...), reviewer_key: str = typer.Option(..., "--reviewer-key"), reason: str = typer.Option("Scope changed", "--reason", max=200), directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Revoke a pending/approved request; it cannot undo an already consumed action."""
+    _approval_admin_action("revoke", approval_id, reviewer_key, directory, reason)
+
+
 @app.command()
-def demo(scenario: str = typer.Argument("agency", help="Synthetic scenario; only 'agency' is currently available."), output_dir: Path = typer.Option(Path("your-warden-demo-output"), "--output-dir", file_okay=False, help="Directory for synthetic demonstration reports.")) -> None:
+def demo(scenario: str = typer.Argument("agency", help="Synthetic scenario: agency, isolation, or full."), output_dir: Path = typer.Option(Path("your-warden-demo-output"), "--output-dir", file_okay=False, help="Directory for synthetic demonstration reports.")) -> None:
     """Run the fictional Northstar Engineering demonstration using only temporary synthetic fixtures."""
-    if scenario != "agency":
-        console.print("Demo error: only the synthetic 'agency' scenario is available.", style="red"); raise typer.Exit(2)
+    if scenario == "isolation":
+        output_dir.mkdir(parents=True, exist_ok=True)
+        evidence = _run_isolation_demo()
+        (output_dir / "isolation-evidence.json").write_text(json.dumps(evidence, indent=2, sort_keys=True), encoding="utf-8")
+        console.print_json(json.dumps(evidence, indent=2, sort_keys=True))
+        if evidence["allowed_status"] != "EXECUTED" or evidence["denied_status"] != "NOT_EXECUTED" or not evidence["denial_zero_additional_execution"]:
+            raise typer.Exit(1)
+        return
+    if scenario not in {"agency", "full"}:
+        console.print("Demo error: choose synthetic 'agency', 'isolation', or 'full'.", style="red"); raise typer.Exit(2)
     profile = load_builtin_profile("software-agency")
     baseline = run_verification(profile, {"organisation": "Northstar Engineering", "projects": ["Aster", "Beacon"], "agents": 3})
     changed = run_verification(profile, {"organisation": "Northstar Engineering", "projects": ["Aster", "Beacon"], "agents": 3, "simulated_change": "approval policy removed"})
@@ -243,9 +483,13 @@ def demo(scenario: str = typer.Argument("agency", help="Synthetic scenario; only
     delta = compare_runs(baseline.as_dict(), demonstrated.as_dict())
     write_markdown(demonstrated, output_dir / "northstar-report.md", delta)
     write_html(demonstrated, output_dir / "northstar-report.html", delta)
-    fixture_root = Path(__file__).resolve().parent.parent / "examples" / "providers"
+    fixture_root = example_provider_directory()
     inventories = {provider: assess_provider(provider, fixture_root / filename).as_dict() for provider, filename in {"claude-code": "claude-code-settings.json", "codex": "codex-config.toml", "gemini-cli": "gemini-settings.json"}.items()}
     (output_dir / "northstar-provider-inventories.json").write_text(json.dumps({"synthetic_demo": True, "runtime_guarantees": "RUNTIME_UNVERIFIED", "inventories": inventories}, indent=2, sort_keys=True), encoding="utf-8")
+    if scenario == "full":
+        isolation = _run_isolation_demo()
+        (output_dir / "northstar-isolation-evidence.json").write_text(json.dumps(isolation, indent=2, sort_keys=True), encoding="utf-8")
+        console.print(f"Isolation evidence: {output_dir / 'northstar-isolation-evidence.json'}")
     console.print(f"Northstar Engineering synthetic demo complete. Baseline: {baseline_path}; reports: {output_dir}")
     _show(demonstrated)
     raise typer.Exit(_exit_for(demonstrated, False))

@@ -8,11 +8,11 @@ from __future__ import annotations
 import base64, hashlib, shutil, zipfile
 from pathlib import Path
 
-NAME, VERSION = "your_warden", "0.6.0"
+NAME, VERSION = "your_warden", "0.7.0"
 ROOT = Path(__file__).parent
 
 def _metadata() -> str:
-    return "Metadata-Version: 2.1\nName: your-warden\nVersion: 0.6.0\nSummary: Local-first continuous security verification\nRequires-Python: >=3.12\nRequires-Dist: PyYAML (>=6,<7)\nRequires-Dist: PyJWT[crypto] (>=2.10,<3)\nRequires-Dist: typer (>=0.12,<1)\nRequires-Dist: rich (>=13,<15)\n"
+    return "Metadata-Version: 2.1\nName: your-warden\nVersion: 0.7.0\nSummary: Local-first continuous security verification\nRequires-Python: >=3.12\nRequires-Dist: fastapi (>=0.115,<1)\nRequires-Dist: pydantic (>=2.10,<3)\nRequires-Dist: uvicorn (>=0.30,<1)\nRequires-Dist: PyYAML (>=6,<7)\nRequires-Dist: PyJWT[crypto] (>=2.10,<3)\nRequires-Dist: typer (>=0.12,<1)\nRequires-Dist: rich (>=13,<16)\n"
 def _dist_info(target: Path) -> Path:
     info = target / f"{NAME}-{VERSION}.dist-info"; info.mkdir(parents=True, exist_ok=True)
     (info / "METADATA").write_text(_metadata(), encoding="utf-8")
@@ -31,6 +31,11 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
             add(path.relative_to(ROOT).as_posix(), path.read_bytes())
         for path in (ROOT / "profiles").glob("*.yaml"):
             add(f"warden_v2/data/profiles/{path.name}", path.read_bytes())
+        for path in (ROOT / "policies").glob("*.yaml"):
+            add(f"warden_v2/data/policies/{path.name}", path.read_bytes())
+        for path in (ROOT / "examples" / "providers").glob("*"):
+            if path.is_file():
+                add(f"warden_v2/data/examples/providers/{path.name}", path.read_bytes())
         info=f"{NAME}-{VERSION}.dist-info"
         add(f"{info}/METADATA", _metadata().encode()); add(f"{info}/WHEEL", b"Wheel-Version: 1.0\nGenerator: warden_build\nRoot-Is-Purelib: true\nTag: py3-none-any\n"); add(f"{info}/entry_points.txt", b"[console_scripts]\nwarden = warden_v2.cli:main\n")
         archive.writestr(f"{info}/RECORD", "\n".join(records + [f"{info}/RECORD,,"]) + "\n")

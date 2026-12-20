@@ -7,7 +7,7 @@ from pathlib import Path
 from .approvals import ApprovalStore
 from .audit import AuditStore
 from .capabilities import CapabilityAuthority, CapabilityVerifier
-from .config import load_policy
+from .config import bundled_policy_path, load_policy
 from .gateway import EnforcementGateway
 from .identity import LocalCredentialStore
 from .models import Identity
@@ -34,7 +34,7 @@ def open_phase4_runtime(base_dir: str | Path):
         "phase4-reviewer": Identity("phase4-reviewer", "reviewer", can_request=False, can_approve=True),
     }
     credentials = LocalCredentialStore(base / "phase4_credentials.json", identities)
-    policy = load_policy(Path(__file__).resolve().parent.parent / "policies" / "phase4_protected_resource.yaml")
+    policy = load_policy(bundled_policy_path("phase4_protected_resource.yaml"))
     authority = CapabilityAuthority(base / "gateway_capability_private.pem")
     verifier = CapabilityVerifier(authority.public_key_pem, base / "resource_service_capabilities.sqlite3", "your-warden-protected-filesystem")
     resource_service = ProtectedFilesystemService(workspace_label="protected-workspace", workspace_root=protected_workspace,

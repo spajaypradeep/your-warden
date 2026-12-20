@@ -15,13 +15,16 @@ from warden_v2.verification import ResultState, run_verification
 def test_approval_revocation_is_atomic_audited_and_does_not_reverse_consumed(tmp_path: Path) -> None:
     store = ApprovalStore(tmp_path / "approvals.sqlite3")
     approval = store.create("requester", "git.commit", "digest", "v1")
-    assert store.schema_version() == 2
+    # Phase 7.5 advances the durable approval schema with an audit outbox.
+    assert store.schema_version() == 3
     assert store.approve(approval, "reviewer", "requester")
     assert store.revoke(approval, "reviewer", "scope changed")
     assert not store.revoke(approval, "reviewer", "again")
     assert not store.consume(approval, "requester", "git.commit", "digest", "v1")
     assert store.list()[0]["status"] == "REVOKED"
-    assert any(event["event_type"] == "REVOKED" for event in store.events(approval))
+    events = store.events(approval)
+    assert any(event["event_type"] == "REVOKED" for event in events)
+    assert any(event["lifecycle_event"] == "APPROVAL_REVOKED" for event in events)
     completed = store.create("requester", "git.commit", "digest2", "v1")
     assert store.approve(completed, "reviewer", "requester")
     assert store.consume(completed, "requester", "git.commit", "digest2", "v1")

@@ -1,0 +1,106 @@
+name: your-warden-synthetic-demo
+
+# This compose file is intentionally limited to generated/sample documents. It
+# has no host ports, privileged containers, host networking, Docker socket, or
+# personal/production mounts. Run with: docker compose --profile demo up --build
+services:
+  warden-init:
+    build: .
+    image: your-warden-synthetic:local
+    user: "0:0"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    command: ["/bin/sh", "-c", "mkdir -p /control /gateway-state /resource-state && chown -R 10001:10001 /control /gateway-state /resource-state"]
+    volumes:
+      - control:/control
+      - gateway-state:/gateway-state
+      - resource-state:/resource-state
+    networks: [warden-demo]
+    restart: "no"
+
+  warden-resource:
+    image: your-warden-synthetic:local
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    depends_on:
+      warden-init:
+        condition: service_completed_successfully
+    command: ["/bin/sh", "/opt/your-warden/docker/resource-entrypoint.sh"]
+    volumes:
+      - ./docker/synthetic-protected-workspace:/srv/your-warden/protected:ro
+      - control:/control:ro
+      - resource-state:/var/lib/your-warden
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import pathlib,urllib.request; t=pathlib.Path(\"/control/service.token\").read_text().strip(); r=urllib.request.Request(\"http://127.0.0.1:8080/health\",headers={\"Authorization\":\"Bearer \"+t}); assert urllib.request.urlopen(r,timeout=2).status == 200'"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    mem_limit: 256m
+    cpus: 0.50
+    networks: [warden-demo]
+
+  warden-gateway:
+    image: your-warden-synthetic:local
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      YOUR_WARDEN_DEMO_CLIENT_TOKEN: ${YOUR_WARDEN_DEMO_CLIENT_TOKEN:-synthetic-client-only}
+      YOUR_WARDEN_DEMO_REVIEWER_TOKEN: ${YOUR_WARDEN_DEMO_REVIEWER_TOKEN:-synthetic-reviewer-only}
+    depends_on:
+      warden-init:
+        condition: service_completed_successfully
+      warden-resource:
+        condition: service_healthy
+    command: ["python", "/opt/your-warden/docker/gateway_demo.py"]
+    volumes:
+      - control:/control
+      - gateway-state:/var/lib/your-warden
+    expose: ["8081"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; assert urllib.request.urlopen(\"http://127.0.0.1:8081/health\",timeout=2).status == 200'"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    mem_limit: 256m
+    cpus: 0.50
+    networks: [warden-demo]
+
+  warden-demo-client:
+    image: your-warden-synthetic:local
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      YOUR_WARDEN_DEMO_CLIENT_TOKEN: ${YOUR_WARDEN_DEMO_CLIENT_TOKEN:-synthetic-client-only}
+      YOUR_WARDEN_DEMO_REVIEWER_TOKEN: ${YOUR_WARDEN_DEMO_REVIEWER_TOKEN:-synthetic-reviewer-only}
+      YOUR_WARDEN_DEMO_SCENARIO: ${YOUR_WARDEN_DEMO_SCENARIO:-full}
+    depends_on:
+      warden-gateway:
+        condition: service_healthy
+    command: ["python", "/opt/your-warden/docker/demo_client.py"]
+    mem_limit: 128m
+    cpus: 0.25
+    networks: [warden-demo]
+    profiles: ["demo"]
+
+networks:
+  warden-demo:
+    internal: true
+
+volumes:
+  control: {}
+  gateway-state: {}
+  resource-state: {}

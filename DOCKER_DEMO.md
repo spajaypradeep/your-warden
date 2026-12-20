@@ -1,14 +1,38 @@
-# Optional Docker demonstration
+# Docker synthetic isolation demonstration
 
-`Dockerfile` and `docker-compose.phase4.yml` are an isolation **scaffold**, not a validated deployment. They use Python 3.13 slim, a non-root UID, read-only root filesystems, dropped Linux capabilities, `no-new-privileges`, tmpfs `/tmp`, named state volumes, and a read-only bind mount containing only synthetic documents.
-
-Docker 29.8.1 was available in this environment and `docker compose -f docker-compose.phase4.yml config` completed successfully. Containers were not built or started, so resource-service networking, UID behavior, mount enforcement, and the complete runtime flow remain untested. Do not claim container isolation based on configuration validation alone.
-
-Before manual execution, inspect and adapt the compose file. A complete deployment still needs gateway-to-resource-service IPC, public-key distribution, service health checks, resource-service request routing, pinned dependency images, and a review of Docker Desktop Windows file-sharing behavior. The current local Phase 4 runtime is the tested reference implementation; the Compose layout illustrates the intended stronger process/mount boundary.
+`compose.yaml` defines a short-lived volume initializer, gateway, resource
+service, and demo client. All data is synthetic. No service exposes a host port.
 
 ```mermaid
 flowchart LR
-  Host[MCP host] --> G[Gateway container]
-  G --> R[Resource service container]
-  R -->|read-only mount| W[Synthetic workspace]
+  C[Demo client] --> G[Gateway: policy + approval + capability]
+  G --> R[Resource service: independent capability check]
+  R -->|read-only bind mount| W[Synthetic text workspace]
+  G --> A[(Gateway state volume)]
 ```
+
+Only `warden-resource` receives `./docker/synthetic-protected-workspace`, as a
+read-only bind mount. `warden-gateway` has no protected-workspace mount. The
+application containers use UID 10001, read-only roots, dropped capabilities,
+`no-new-privileges`, bounded tmpfs, CPU/memory limits, and an internal network.
+There are no host ports, privileged containers, host networking, Docker socket
+mounts, or personal paths. A root-owned initializer only prepares named volumes.
+
+```powershell
+docker compose -f compose.yaml --profile demo config
+docker compose -f compose.yaml --profile demo up --build --abort-on-container-exit --exit-code-from warden-demo-client
+docker compose -f compose.yaml ps
+docker compose -f compose.yaml logs warden-demo-client
+docker compose -f compose.yaml down --volumes
+```
+
+The demo client checks an allowed synthetic read, escaped-path denial with no
+extra adapter execution, pending human approval, approved restricted read, and
+the gateway audit chain. The source tokens are clearly labelled synthetic; the
+resource bearer token is generated per run into an internal control volume.
+
+Actual Phase 7.5 status: `docker compose -f compose.yaml --profile demo config`
+passed. Docker 29.8.1 was installed, but `docker info` could not access the
+Docker Desktop Linux-engine named pipe. Images were not built or started here.
+Runtime network, UID, mount, healthcheck, and shutdown claims are therefore
+**UNVERIFIED**, not production guarantees.

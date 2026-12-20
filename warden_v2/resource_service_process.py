@@ -7,7 +7,7 @@ from .capabilities import CapabilityVerifier
 from .resource_service import ProtectedFilesystemService, ResourceServiceError
 
 def main() -> None:
-    parser=argparse.ArgumentParser(); parser.add_argument("--port",type=int,required=True); parser.add_argument("--workspace",required=True); parser.add_argument("--public-key",required=True); parser.add_argument("--token-file",required=True); parser.add_argument("--state-db",required=True); parser.add_argument("--policy-version",required=True)
+    parser=argparse.ArgumentParser(); parser.add_argument("--port",type=int,required=True); parser.add_argument("--bind-host",default="127.0.0.1",help="127.0.0.1 locally; an internal container address only in the Docker demo."); parser.add_argument("--workspace",required=True); parser.add_argument("--public-key",required=True); parser.add_argument("--token-file",required=True); parser.add_argument("--state-db",required=True); parser.add_argument("--policy-version",required=True)
     args=parser.parse_args(); token=Path(args.token_file).read_text(encoding="utf-8").strip()
     service=ProtectedFilesystemService(workspace_label="protected-workspace",workspace_root=Path(args.workspace),verifier=CapabilityVerifier(Path(args.public_key).read_bytes(),args.state_db,"your-warden-protected-filesystem"),policy_version=args.policy_version,allowed_subjects=frozenset({"phase4-agent"}))
     class Handler(BaseHTTPRequestHandler):
@@ -30,5 +30,5 @@ def main() -> None:
             elif self.path=="/shutdown":
                 self._send(200,{"status":"stopping"}); threading.Thread(target=server.shutdown,daemon=True).start()
             else: self._send(404,{"error":"not_found"})
-    server=ThreadingHTTPServer(("127.0.0.1",args.port),Handler); server.serve_forever(); server.server_close()
+    server=ThreadingHTTPServer((args.bind_host,args.port),Handler); server.serve_forever(); server.server_close()
 if __name__=="__main__": main()

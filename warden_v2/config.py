@@ -12,6 +12,20 @@ class ConfigurationError(ValueError):
     pass
 
 
+def bundled_policy_path(name: str) -> Path:
+    """Locate a vetted package policy without accepting arbitrary package paths."""
+    if not name or Path(name).name != name or not name.endswith(".yaml"):
+        raise ConfigurationError("Bundled policy name is invalid.")
+    source = Path(__file__).resolve().parent.parent / "policies" / name
+    if source.is_file():
+        return source
+    from importlib.resources import files
+    candidate = Path(str(files("warden_v2").joinpath("data", "policies", name)))
+    if not candidate.is_file():
+        raise ConfigurationError("Bundled policy is unavailable.")
+    return candidate
+
+
 def load_policy(path: str | Path) -> PolicyEngine:
     try:
         import yaml

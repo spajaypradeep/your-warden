@@ -1,1 +1,1 @@
-Synthetic Docker restricted document for Your Warden only.
+Restricted synthetic Docker resource. Human approval is required.

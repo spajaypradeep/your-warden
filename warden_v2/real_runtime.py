@@ -7,7 +7,7 @@ from pathlib import Path
 from .adapters import FilesystemWorkspace, RealFilesystemAdapter
 from .approvals import ApprovalStore
 from .audit import AuditStore
-from .config import load_policy
+from .config import bundled_policy_path, load_policy
 from .gateway import EnforcementGateway
 from .identity import LocalCredentialStore
 from .models import Identity
@@ -33,7 +33,7 @@ def open_real_runtime(base_dir: str | Path):
         "phase3-reviewer": Identity("phase3-reviewer", "reviewer", can_request=False, can_approve=True),
     }
     credentials = LocalCredentialStore(base / "local_credentials.json", identities)
-    policy = load_policy(Path(__file__).resolve().parent.parent / "policies" / "real_filesystem_demo.yaml")
+    policy = load_policy(bundled_policy_path("real_filesystem_demo.yaml"))
     adapter = RealFilesystemAdapter({"phase3-workspace": FilesystemWorkspace(workspace, frozenset({".txt", ".md"}), max_bytes=4096)})
     database = base / "your_warden_phase3.sqlite3"
     return EnforcementGateway(policy, ApprovalStore(database), AuditStore(database), adapter), credentials, workspace

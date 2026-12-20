@@ -7,3 +7,7 @@ __pycache__
 gateway_capability_private.pem
 .env
 .git
+dist
+work
+.your-warden
+*.md

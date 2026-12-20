@@ -17,6 +17,19 @@ class ProviderAssessmentError(ValueError):
     pass
 
 
+def example_provider_directory() -> Path:
+    """Locate bundled synthetic fixtures in a checkout or installed wheel.
+
+    They are teaching/demo inputs only; the function never discovers an
+    installed provider configuration or searches personal directories.
+    """
+    source = Path(__file__).resolve().parent.parent / "examples" / "providers"
+    if source.is_dir():
+        return source
+    from importlib.resources import files
+    return Path(str(files("warden_v2").joinpath("data", "examples", "providers")))
+
+
 @dataclass(frozen=True)
 class ConfigurationInventory:
     provider: str
