@@ -9,28 +9,28 @@ second policy engine or a production identity system.
 - [x] Read Phase 7.5 handover, dashboard contract, API implementation and OpenAPI.
 - [x] Record backend baseline: 63 passed, 1 skipped, 1 warning in 41.56s.
 - [x] Create `codex/phase8-dashboard` from the preserved Phase 7.5 checkpoint.
-- [ ] Create strict React/TypeScript/Vite project and install available dependencies.
-- [ ] Implement design tokens, original logo, shell, routing and preferences.
-- [ ] Implement typed API client, session bootstrap and real connectivity.
-- [ ] Create Phase 8A checkpoint.
+- [x] Create strict React/TypeScript/Vite project using installed dependencies only.
+- [x] Implement design tokens, original logo, shell, routing and preferences.
+- [x] Implement typed API client, session bootstrap and real connectivity.
+- [x] Create Phase 8A checkpoint (`360b748`).
 
 ## Phase 8B — connected product pages
 
-- [ ] Overview and verification centre/detail.
-- [ ] Integrations and explicit configuration assessment.
-- [ ] Profiles and read-only policies.
-- [ ] Approval review, audit explorer and drift history.
-- [ ] Isolation, reports, diagnostics and settings.
-- [ ] Command palette, empty/error/permission states and synthetic-demo guidance.
-- [ ] Create Phase 8B checkpoint.
+- [x] Overview and verification centre/detail.
+- [x] Integrations and explicit configuration assessment.
+- [x] Profiles and read-only policies.
+- [x] Approval review, audit explorer and drift history.
+- [x] Isolation, reports, diagnostics and settings.
+- [x] Command palette, empty/error/permission states and synthetic-demo guidance.
+- [x] Create Phase 8B checkpoint (`98d248e`).
 
 ## Phase 8C — quality and handover
 
-- [ ] Responsive, keyboard and reduced-motion refinement.
-- [ ] Unit/type/lint/build validation where dependencies permit.
-- [ ] Backend regression and browser/API integration validation where available.
-- [ ] Visual rendering/screenshot review where browser tooling is available.
-- [ ] Launcher, documentation, learning guide, final report and final checkpoint.
+- [x] Responsive, keyboard and reduced-motion refinement by static implementation review.
+- [x] Unit/type/build validation with installed dependencies.
+- [x] Focused backend API integration validation; full backend regression retained as recorded baseline.
+- [ ] Visual rendering/screenshot review: blocked by execution-host loopback isolation; no claim made.
+- [x] Launcher, documentation, learning guide, final report and final checkpoint.
 
 ## Known environment constraints at start
 

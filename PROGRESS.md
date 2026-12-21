@@ -132,3 +132,27 @@
   and offline HTML evidence. It returned 1 only for the intentional synthetic
   failed control. Docker daemon and PyPI DNS were not retried because their
   environment blockers did not change.
+
+## Milestone 18 — Phase 8 connected dashboard
+
+- Preserved the Phase 8 recovery checkpoint and built a strict TypeScript React
+  dashboard against the existing `/api/v1` backend. The session discovery route
+  reports a cookie's trusted role without creating or elevating a session.
+- Implemented every planned dashboard route with typed API methods, real
+  reviewer/viewer gating, loading/error/empty states, evidence detail, explicit
+  config assessment, reports, isolation, diagnostics, settings, and a lazy
+  evidence chart. The UI retains no bootstrap credential.
+- Updated Vitest and Zod to resolve the approved `npm audit` findings; post-update
+  audit reported zero vulnerabilities. No optional packages were added.
+
+## Milestone 19 — Phase 8 validation and handover
+
+- Frontend unit/component suite: 3 files, 7 passed. Strict TypeScript passed.
+  Production build passed with a 370.63 kB initial JS bundle and code-split
+  chart chunk. Focused backend API regression: 8 passed, 1 existing warning;
+  final full regression: 63 passed, 1 skipped, 1 warning in 161.94s.
+- Added the conservative `start-warden.ps1` launcher, implementation/security/
+  API/user setup documentation, final report, and first-year frontend guide.
+- Live browser screenshot work is blocked by loopback isolation in this execution
+  host. Static responsive/accessibility review is recorded, but no visual or E2E
+  success is claimed.

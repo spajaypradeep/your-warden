@@ -82,3 +82,12 @@ local `/api/v1` dashboard backend, reviewer/viewer authorization, expanded CLI
 commands, a synthetic Compose demonstration, package-data checks, and offline
 reporting extensions. The narrow enforcement claim is unchanged: a denied
 request does not invoke an adapter exposed only through Your Warden.
+
+## Phase 8 local dashboard
+
+The Phase 8 React dashboard is a local evidence viewer and reviewer console on
+top of the existing `/api/v1` contract. It is not a second policy engine. Start
+it with `./start-warden.ps1`, then open `http://127.0.0.1:5173`; stop only its
+recorded child processes with `./start-warden.ps1 -Stop`. See
+[FRONTEND_SETUP.md](FRONTEND_SETUP.md), [DASHBOARD_USER_GUIDE.md](DASHBOARD_USER_GUIDE.md),
+and [PHASE_8_REPORT.md](PHASE_8_REPORT.md) for actual validation and limits.

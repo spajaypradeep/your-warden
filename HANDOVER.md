@@ -39,3 +39,23 @@ Do not claim Docker runtime isolation, Windows OS identity/ACL isolation, clean
 dependency install, provider runtime enforcement, or production readiness. Read
 `PHASE_7_5_MASTER_CHECKLIST.md`, `LIMITATIONS.md`, and
 `DASHBOARD_READINESS_REPORT.md` before widening any claim.
+
+## Phase 8 dashboard continuation state
+
+Branch: `codex/phase8-dashboard`. Phase 8 checkpoints are `360b748` (foundation),
+`f24d958` (strict TypeScript), `d2e2a60` (dependency baseline), and `98d248e`
+(connected dashboard core). Preserve all of them.
+
+The dashboard reads the local API through a typed client and an HttpOnly local
+session; it contains no browser-side policy engine or tool adapter. Its latest
+focused evidence is 7 frontend tests passed, strict TypeScript passed, production
+build passed, and 8 focused backend API tests passed with one existing dependency
+deprecation warning. Final full regression is 63 passed, 1 skipped, 1 warning in
+161.94s. The `npm audit` following Vitest/Zod updates reported zero vulnerabilities
+across 225 packages.
+
+Browser screenshot and E2E proof are blocked here because the browser execution
+surface cannot reach the loopback Vite service (`ERR_CONNECTION_TIMED_OUT`). Do
+not claim visual validation. Run `./start-warden.ps1` on a normal Windows
+workstation, capture the required routes under `docs/dashboard/screenshots/`,
+then update `VISUAL_QA_REPORT.md`.
