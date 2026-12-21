@@ -111,6 +111,8 @@ def test_versioned_api_authentication_pagination_and_real_persisted_data(tmp_pat
     assert client.get("/api/v1/overview", headers=viewer).status_code == 200
     assert client.get("/api/v1/policies", headers=reviewer).status_code == 200
     assert client.get("/api/v1/profiles", headers=viewer).json()
+    integration_id = client.get("/api/v1/integrations", headers=viewer).json()[0]["provider"]
+    assert client.get(f"/api/v1/integrations/{integration_id}", headers=viewer).status_code == 200
     assert client.get("/api/v1/audit?limit=1&offset=0", headers=reviewer).json()["limit"] == 1
     invalid = client.post("/api/v1/assessments", headers=reviewer, json={"provider": "codex", "configuration_content": "", "path": "C:/personal"})
     assert invalid.status_code == 422 and "personal" not in invalid.text
@@ -134,6 +136,7 @@ def test_versioned_api_authentication_pagination_and_real_persisted_data(tmp_pat
     assert client.get(f"/api/v1/reports/{reports['items'][0]['id']}/download", headers=viewer).status_code == 200
     assert verification_id
     schema = client.get("/api/v1/openapi.json").json()
+    assert "/api/v1/local-session" in schema["paths"]
     assert "/api/v1/approvals/{approval_id}/revoke" in schema["paths"]
 
 
