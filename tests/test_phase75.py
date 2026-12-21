@@ -102,13 +102,13 @@ def test_versioned_api_authentication_pagination_and_real_persisted_data(tmp_pat
     reviewer = {"X-Warden-Approval-Key": "local-reviewer-key"}
 
     assert client.get("/api/v1/local-session").json() == {"authenticated": False}
+    assert client.get("/api/v1/overview").status_code == 401
+    assert client.get("/api/v1/policies", headers=viewer).status_code == 401
     session = client.post("/api/v1/local-session", headers=reviewer, json={"role": "reviewer"})
     assert session.status_code == 200
     assert client.get("/api/v1/local-session").json()["role"] == "reviewer"
     assert client.get("/api/v1/health").status_code == 200
-    assert client.get("/api/v1/overview").status_code == 401
     assert client.get("/api/v1/overview", headers=viewer).status_code == 200
-    assert client.get("/api/v1/policies", headers=viewer).status_code == 401
     assert client.get("/api/v1/policies", headers=reviewer).status_code == 200
     assert client.get("/api/v1/profiles", headers=viewer).json()
     assert client.get("/api/v1/audit?limit=1&offset=0", headers=reviewer).json()["limit"] == 1

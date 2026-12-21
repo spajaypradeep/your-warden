@@ -1490,6 +1490,62 @@
       }
     },
     "/api/v1/local-session": {
+      "get": {
+        "description": "Describe an existing HttpOnly session without exposing a credential.",
+        "operationId": "local_session_status_api_v1_local_session_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "your_warden_local_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Your Warden Local Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "title": "Response Local Session Status Api V1 Local Session Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Local Session Status"
+      },
       "post": {
         "description": "Bootstrap an HttpOnly localhost session after trusted local authentication.",
         "operationId": "local_session_api_v1_local_session_post",
