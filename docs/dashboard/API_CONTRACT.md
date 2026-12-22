@@ -16,7 +16,7 @@ sequenceDiagram
   API-->>UI: sanitized JSON + X-Request-ID
 ```
 
-Public health/version routes are unauthenticated. Viewer routes need a
+Public health/version/auth-status routes are unauthenticated. Viewer routes need a
 requester session; policy, approval, audit and verification mutations need a
 reviewer session. A page response uses `items`, `limit`, `offset`, and `total`.
 `limit` is capped at 100 by the API even if a caller supplies more.
@@ -24,6 +24,7 @@ reviewer session. A page response uses `items`, `limit`, `offset`, and `total`.
 | Group | Endpoints | Data source |
 |---|---|---|
 | System | `health`, `version`, `system/status`, `system/diagnostics` | local runtime diagnostics |
+| Authentication | `auth/status`, `local-session`, `local-session/logout` | CLI-provisioned digest-only credentials + in-memory cookie |
 | Overview | `overview`, `overview/verification`, `overview/activity` | persisted evidence summaries |
 | Verification | `POST/GET verifications`, result/evidence routes | synthetic `VerificationRun` JSON |
 | Profiles/policies | `profiles`, `policies` | bundled profile and active policy objects |
@@ -34,3 +35,6 @@ reviewer session. A page response uses `items`, `limit`, `offset`, and `total`.
 The API never accepts an arbitrary filesystem path for a read/execution action.
 The assessment endpoint accepts bounded configuration content, stages it only
 for parsing, then removes it. It stores only the sanitized inventory.
+
+`demo-session` exists only in the separately launched `start-warden.ps1 -Demo`
+environment; it is absent from normal operation and grants a viewer-only session.

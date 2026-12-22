@@ -98,8 +98,10 @@ def test_approval_schema_migrates_legacy_event_columns(tmp_path: Path) -> None:
 
 def test_versioned_api_authentication_pagination_and_real_persisted_data(tmp_path: Path) -> None:
     client = TestClient(create_app(tmp_path / "api"))
-    viewer = {"X-Warden-Client-Key": "student-agent-key"}
-    reviewer = {"X-Warden-Approval-Key": "local-reviewer-key"}
+    _reviewer_id, reviewer_token = client.app.state.warden.auth.setup(3600)
+    _viewer_id, viewer_token = client.app.state.warden.auth.issue("viewer", reviewer_token, 3600)
+    viewer = {"X-Warden-Client-Key": viewer_token}
+    reviewer = {"X-Warden-Approval-Key": reviewer_token}
 
     assert client.get("/api/v1/local-session").json() == {"authenticated": False}
     assert client.get("/api/v1/overview").status_code == 401

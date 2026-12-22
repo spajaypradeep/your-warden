@@ -17,6 +17,8 @@ from rich.console import Console
 from rich.table import Table
 
 from .assessment import AssessmentError, load_explicit_configuration
+from .dashboard_auth import DashboardAuth
+from .identity import IdentityError
 from .models import ExecutionStatus, ToolRequest
 from .phase7_runtime import open_phase7_runtime
 from .service_control import SyntheticServiceManager
@@ -34,17 +36,117 @@ service_app = typer.Typer(help="Control only the optional synthetic resource-ser
 isolation_app = typer.Typer(help="Inspect or exercise synthetic process-isolation evidence.", no_args_is_help=True)
 audit_app = typer.Typer(help="Inspect local hash-chain audit evidence.", no_args_is_help=True)
 approvals_app = typer.Typer(help="Reviewer-authorized approval lifecycle operations.", no_args_is_help=True)
+auth_app = typer.Typer(help="Initialize and administer local dashboard credentials through this trusted CLI.", no_args_is_help=True)
 app.add_typer(profiles_app, name="profiles")
 app.add_typer(integrations_app, name="integrations")
 app.add_typer(service_app, name="service")
 app.add_typer(isolation_app, name="isolation")
 app.add_typer(audit_app, name="audit")
 app.add_typer(approvals_app, name="approvals")
+app.add_typer(auth_app, name="auth")
 console = Console()
 
 
 def _state_dir(value: Path) -> Path:
     return value / ".your-warden"
+
+
+def _dashboard_data_dir(directory: Path) -> Path:
+    """Match start-warden.ps1 without scanning for another installation."""
+    configured = os.getenv("WARDEN_V2_DATA_DIR")
+    from .state_paths import usable_state_dir
+    requested = Path(configured).resolve() if configured else directory.resolve() / ".your-warden" / "dashboard-state"
+    return usable_state_dir(requested)[0]
+
+
+def _dashboard_auth(directory: Path) -> DashboardAuth:
+    data_dir = _dashboard_data_dir(directory)
+    # Authentication administration needs the shared audit database, not a
+    # rebuilt synthetic workspace. This also avoids legacy Windows path limits.
+    from .audit import AuditStore
+    data_dir.mkdir(parents=True, exist_ok=True)
+    return DashboardAuth(data_dir / ".your-warden", AuditStore(data_dir / "warden_v2.sqlite3"))
+
+
+def _reviewer_prompt() -> str:
+    return typer.prompt("Current reviewer credential", hide_input=True, confirmation_prompt=False)
+
+
+@auth_app.command("setup")
+def auth_setup(
+    directory: Path = typer.Option(Path("."), "--directory", file_okay=False, help="Project root used by start-warden.ps1."),
+    ttl_hours: int = typer.Option(24, "--ttl-hours", min=1, max=24 * 30, help="Initial reviewer credential lifetime."),
+    yes: bool = typer.Option(False, "--yes", help="Confirm initial privileged identity creation non-interactively."),
+) -> None:
+    """Create the one-time initial reviewer credential; this never runs in the browser."""
+    if not yes and not typer.confirm("Create the first local reviewer identity for this selected project?", default=False):
+        console.print("Setup cancelled; no identity was created.")
+        raise typer.Exit(0)
+    try:
+        credential_id, token = _dashboard_auth(directory).setup(ttl_hours * 3600)
+    except IdentityError as exc:
+        console.print(f"Authentication setup error: {exc}", style="red")
+        raise typer.Exit(2) from exc
+    console.print("Dashboard authentication is initialized. Copy this reviewer credential now; it will not be shown again.", style="green")
+    console.print(f"Credential ID: {credential_id}")
+    console.print(token)
+
+
+@auth_app.command("status")
+def auth_status(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Show non-secret local dashboard setup status."""
+    console.print_json(json.dumps(_dashboard_auth(directory).status(), indent=2, sort_keys=True))
+
+
+@auth_app.command("issue")
+def auth_issue(
+    role: str = typer.Option(..., "--role", help="Credential role: viewer or reviewer."),
+    directory: Path = typer.Option(Path("."), "--directory", file_okay=False),
+    ttl_hours: int = typer.Option(24, "--ttl-hours", min=1, max=24 * 30),
+) -> None:
+    """Issue one viewer or reviewer credential after hidden reviewer verification."""
+    try:
+        credential_id, token = _dashboard_auth(directory).issue(role, _reviewer_prompt(), ttl_hours * 3600)
+    except IdentityError as exc:
+        console.print(f"Credential issue error: {exc}", style="red")
+        raise typer.Exit(2) from exc
+    console.print(f"Issued {role} credential {credential_id}. Copy the credential now; it will not be shown again.", style="green")
+    console.print(token)
+
+
+@auth_app.command("list")
+def auth_list(directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """List safe credential metadata after hidden reviewer verification."""
+    try:
+        records = _dashboard_auth(directory).list_credentials(_reviewer_prompt())
+    except IdentityError as exc:
+        console.print(f"Credential list error: {exc}", style="red")
+        raise typer.Exit(2) from exc
+    table = Table(title="Your Warden dashboard credentials")
+    for heading in ("Credential ID", "Role", "Expires", "Revoked", "Expired"):
+        table.add_column(heading)
+    for item in records:
+        table.add_row(str(item["credential_id"]), str(item["role"]), str(item["expires_at"]), str(item["revoked"]), str(item["expired"]))
+    console.print(table)
+
+
+@auth_app.command("revoke")
+def auth_revoke(credential_id: str = typer.Argument(..., help="Credential ID, never the credential itself."), directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Revoke a credential; active browser sessions using it are rejected on their next request."""
+    try:
+        changed = _dashboard_auth(directory).revoke(credential_id, _reviewer_prompt())
+    except IdentityError as exc:
+        console.print(f"Credential revoke error: {exc}", style="red")
+        raise typer.Exit(2) from exc
+    console.print("Credential revoked." if changed else "Credential was not found or was already revoked.")
+    if not changed:
+        raise typer.Exit(1)
+
+
+@auth_app.command("logout")
+def auth_logout(credential_id: str = typer.Argument(..., help="Credential ID to invalidate across local sessions."), directory: Path = typer.Option(Path("."), "--directory", file_okay=False)) -> None:
+    """Security logout: revoke a selected credential after hidden reviewer verification."""
+    auth_revoke(credential_id, directory)
 
 
 def _exit_for(run: VerificationRun, strict: bool) -> int:

@@ -91,3 +91,11 @@ it with `./start-warden.ps1`, then open `http://127.0.0.1:5173`; stop only its
 recorded child processes with `./start-warden.ps1 -Stop`. See
 [FRONTEND_SETUP.md](FRONTEND_SETUP.md), [DASHBOARD_USER_GUIDE.md](DASHBOARD_USER_GUIDE.md),
 and [PHASE_8_REPORT.md](PHASE_8_REPORT.md) for actual validation and limits.
+
+## First dashboard sign-in
+
+There is no default dashboard password. After starting the local application,
+run `./.venv/Scripts/warden.exe auth setup` once in PowerShell and confirm the
+prompt. It displays an expiring Reviewer credential once; reload the dashboard,
+choose Reviewer, and paste it. A reviewer can subsequently issue a separate
+Viewer credential. See [PHASE_8_1_AUTH_ONBOARDING.md](PHASE_8_1_AUTH_ONBOARDING.md).

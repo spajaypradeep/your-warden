@@ -27,9 +27,32 @@ cd C:\Users\AJAY PRADEEP\Documents\Codex\2026-12-20\act-as-a-principal-ai-infras
 
 The service must remain bound to `127.0.0.1`; do not use `0.0.0.0` for this prototype. Browse `http://127.0.0.1:8001/health` for the health response. API docs are disabled intentionally to keep the surface small.
 
+## Dashboard first-time authentication
+
+The dashboard has no default password. Start it, then initialize its first
+trusted Reviewer identity from PowerShell. The command asks for confirmation
+and displays one newly generated credential once. Keep that value private and
+paste it only into the local dashboard sign-in form.
+
+```powershell
+.\start-warden.ps1
+.\.venv\Scripts\warden.exe auth setup
+# Reload http://127.0.0.1:5173 and sign in as Reviewer.
+.\.venv\Scripts\warden.exe auth issue --role viewer
+.\.venv\Scripts\warden.exe auth issue --role reviewer
+.\.venv\Scripts\warden.exe auth status
+```
+
+Issuing, listing, revoking, and security-logging-out a credential require a
+current Reviewer credential through a hidden terminal prompt. The store keeps
+only SHA-256 credential digests, expiry/revocation metadata, and local audit
+events. See `PHASE_8_1_AUTH_ONBOARDING.md` for the complete flow.
+
 ## Phase 2 compatibility keys and Phase 3 generated credentials
 
-`student-agent-key` authenticates the synthetic student agent. `local-reviewer-key` authenticates the separate synthetic reviewer. These are documented to make the prototype reproducible, not to act as secrets. Replace the identity system before any non-demo usage.
+The old Phase 2 synthetic keys remain only for legacy protected-tool API tests;
+they no longer sign a user into the dashboard. Phase 3 generated credentials
+are also separate demonstration credentials.
 
 The Phase 3 real-filesystem and MCP demonstrations do not use those keys. They generate expiring credentials locally, store only token digests, and do not print secret values. Copy `.env.example` only as a placeholder reference; do not put real credentials in source control.
 

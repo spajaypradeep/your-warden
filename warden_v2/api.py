@@ -25,12 +25,14 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .assessment import AssessmentError
+from .dashboard_auth import DashboardAuth
 from .identity import IdentityError
 from .integrations import registry_as_dicts
 from .providers import ProviderAssessmentError, assess as assess_provider
 from .reporting import read_json, write_html, write_json, write_markdown
 from .requirements import RequirementProfileError, list_builtin_profiles, load_builtin_profile
 from .runtime import build_runtime
+from .state_paths import usable_state_dir
 from .verification import VerificationRun, calculate_metrics, run_verification
 
 API_VERSION = "v1"
@@ -90,28 +92,28 @@ class LocalSessions:
     """Short-lived, in-memory localhost sessions stored only in HttpOnly cookies."""
 
     def __init__(self) -> None:
-        self._sessions: dict[str, tuple[str, str, datetime]] = {}
+        self._sessions: dict[str, tuple[str, str, datetime, str | None]] = {}
 
-    def create(self, identity_id: str, role: str) -> str:
+    def create(self, identity_id: str, role: str, credential_id: str | None = None) -> str:
         token = secrets.token_urlsafe(32)
-        self._sessions[token] = (identity_id, role, datetime.now(timezone.utc) + timedelta(minutes=30))
+        self._sessions[token] = (identity_id, role, datetime.now(timezone.utc) + timedelta(minutes=30), credential_id)
         return token
 
-    def get(self, token: str | None, required_role: str) -> str | None:
+    def get(self, token: str | None, required_role: str, credential_active: callable) -> str | None:
         if not token:
             return None
         record = self._sessions.get(token)
         if record is None:
             return None
-        identity_id, role, expires_at = record
-        if expires_at <= datetime.now(timezone.utc):
+        identity_id, role, expires_at, credential_id = record
+        if expires_at <= datetime.now(timezone.utc) or (credential_id is not None and not credential_active(credential_id)):
             self._sessions.pop(token, None)
             return None
         if required_role == "reviewer" and role != "reviewer":
             return None
         return identity_id
 
-    def describe(self, token: str | None) -> dict[str, str | bool] | None:
+    def describe(self, token: str | None, credential_active: callable) -> dict[str, str | bool] | None:
         """Return only display-safe metadata for an existing cookie session.
 
         This supports a browser reload without asking the UI to retain a local
@@ -123,11 +125,15 @@ class LocalSessions:
         record = self._sessions.get(token)
         if record is None:
             return None
-        identity_id, role, expires_at = record
-        if expires_at <= datetime.now(timezone.utc):
+        identity_id, role, expires_at, credential_id = record
+        if expires_at <= datetime.now(timezone.utc) or (credential_id is not None and not credential_active(credential_id)):
             self._sessions.pop(token, None)
             return None
         return {"authenticated": True, "identity_id": identity_id, "role": role, "expires_at": expires_at.isoformat()}
+
+    def logout(self, token: str | None) -> None:
+        if token:
+            self._sessions.pop(token, None)
 
 
 class ApiState:
@@ -136,8 +142,7 @@ class ApiState:
         # Keep the complete local API functional on Windows paths where deeply
         # nested test/project directories exceed legacy Win32 tool limits. This
         # fallback is explicit in diagnostics and contains only generated state.
-        self.path_fallback = len(str(requested / ".your-warden" / "assessments" / f"asm_{'f' * 32}.json")) >= 220
-        self.base_dir = Path(tempfile.mkdtemp(prefix="your-warden-api-")) if self.path_fallback else requested
+        self.base_dir, self.path_fallback = usable_state_dir(requested)
         self.requested_base_dir = requested
         self.base_dir.mkdir(parents=True, exist_ok=True)
         self.gateway, self.identities = build_runtime(self.base_dir)
@@ -145,6 +150,30 @@ class ApiState:
         self.state_dir = self.base_dir / ".your-warden"
         for name in ("history", "reports", "assessments"):
             (self.state_dir / name).mkdir(parents=True, exist_ok=True)
+        self.auth = DashboardAuth(self.state_dir, self.gateway.audit)
+        self.demo_mode = os.getenv("WARDEN_V2_DEMO_MODE", "") == "1"
+        if self.demo_mode:
+            self._seed_demo()
+
+    def _seed_demo(self) -> None:
+        """Create isolated backend-owned Northstar evidence, never frontend fixtures."""
+        marker = self.state_dir / "northstar_demo_seeded.json"
+        if marker.exists():
+            return
+        run = run_verification(load_builtin_profile("software-agency"))
+        identifier = "northstar-demo-verification"
+        write_json(run, self.state_dir / "history" / f"{identifier}.json")
+        write_html(run, self.state_dir / "reports" / "northstar-demo-report.html")
+        assessment = {"timestamp": _utc_now(), "scope": "Northstar Engineering synthetic demo only",
+                      "inventory": {"provider": "synthetic-northstar", "runtime_guarantees": "RUNTIME_UNVERIFIED",
+                                    "synthetic_demo": True, "configuration_comparison": "synthetic baseline versus declared change"}}
+        (self.state_dir / "assessments" / "northstar-demo-assessment.json").write_text(json.dumps(assessment, indent=2, sort_keys=True), encoding="utf-8")
+        approval_id = self.gateway.approvals.create("agent-student", "git.commit", "northstar-demo-digest", self.gateway.policy.version, correlation_id="northstar-demo")
+        self.gateway.audit.record(session_id="northstar-demo", identity_id="northstar-demo", tool_name="demo.seed",
+                                  decision="ALLOW", rule_id="northstar-synthetic", explanation="Synthetic Northstar demo evidence created locally.",
+                                  approval_id=approval_id, execution_status="NOT_EXECUTED", request_digest=hashlib.sha256(b"northstar-demo").hexdigest(),
+                                  metadata={"synthetic_demo": True})
+        marker.write_text(json.dumps({"synthetic_demo": True, "created_at": _utc_now()}, indent=2), encoding="utf-8")
 
     def reports(self) -> list[dict[str, Any]]:
         results = []
@@ -233,11 +262,11 @@ def create_app(base_dir: str | Path | None = None) -> FastAPI:
         x_warden_client_key: str | None = Header(default=None),
         local_session: str | None = Cookie(default=None, alias=_COOKIE),
     ) -> str:
-        session_identity = state.sessions.get(local_session, "viewer")
+        session_identity = state.sessions.get(local_session, "viewer", state.auth.credentials.credential_active)
         if session_identity:
             return session_identity
         try:
-            return state.identities.authenticate(x_warden_client_key, "api-viewer").identity.identity_id
+            return state.auth.authenticate_viewer(x_warden_client_key)[0].identity_id
         except IdentityError as exc:
             raise HTTPException(status_code=401, detail="Local viewer authentication is required.") from exc
 
@@ -245,11 +274,11 @@ def create_app(base_dir: str | Path | None = None) -> FastAPI:
         x_warden_approval_key: str | None = Header(default=None),
         local_session: str | None = Cookie(default=None, alias=_COOKIE),
     ) -> str:
-        session_identity = state.sessions.get(local_session, "reviewer")
+        session_identity = state.sessions.get(local_session, "reviewer", state.auth.credentials.credential_active)
         if session_identity:
             return session_identity
         try:
-            return state.identities.authenticate_approver(x_warden_approval_key).identity_id
+            return state.auth.authenticate_reviewer(x_warden_approval_key)[0].identity_id
         except IdentityError as exc:
             raise HTTPException(status_code=401, detail="Trusted reviewer authentication is required.") from exc
 
@@ -261,27 +290,49 @@ def create_app(base_dir: str | Path | None = None) -> FastAPI:
     def version() -> dict[str, str]:
         return {"product": "Your Warden", "version": "0.7.0", "api_version": API_VERSION}
 
+    @app.get("/api/v1/auth/status")
+    def auth_status() -> dict[str, Any]:
+        """Public, non-secret setup status; never a browser bootstrap action."""
+        return {**state.auth.status(), "demo_mode": state.demo_mode}
+
+    @app.post("/api/v1/demo-session")
+    def demo_session(response: Response) -> dict[str, str]:
+        """Only the separately launched synthetic environment may create demo access."""
+        if not state.demo_mode:
+            raise HTTPException(status_code=404, detail="Demo mode is not running. Restart with start-warden.ps1 -Demo.")
+        token = state.sessions.create("northstar-demo-viewer", "viewer")
+        response.set_cookie(_COOKIE, token, httponly=True, samesite="strict", secure=False, max_age=1800, path="/api/v1")
+        return {"status": "created", "role": "viewer", "mode": "synthetic-demo"}
+
     @app.post("/api/v1/local-session")
     def local_session(body: LocalSessionRequest, response: Response, x_warden_client_key: str | None = Header(default=None), x_warden_approval_key: str | None = Header(default=None)) -> dict[str, str]:
         """Bootstrap an HttpOnly localhost session after trusted local authentication."""
+        if not state.auth.configured():
+            raise HTTPException(status_code=409, detail="Local authentication is not initialized. Run 'warden auth setup' in PowerShell.")
         if body.role == "reviewer":
             try:
-                identity_id = state.identities.authenticate_approver(x_warden_approval_key).identity_id
+                identity, credential_id = state.auth.authenticate_reviewer(x_warden_approval_key)
             except IdentityError as exc:
                 raise HTTPException(status_code=401, detail="Trusted reviewer authentication is required.") from exc
         else:
             try:
-                identity_id = state.identities.authenticate(x_warden_client_key, "api-session").identity.identity_id
+                identity, credential_id = state.auth.authenticate_viewer(x_warden_client_key)
             except IdentityError as exc:
                 raise HTTPException(status_code=401, detail="Local viewer authentication is required.") from exc
-        token = state.sessions.create(identity_id, body.role)
+        token = state.sessions.create(identity.identity_id, body.role, credential_id)
         response.set_cookie(_COOKIE, token, httponly=True, samesite="strict", secure=False, max_age=1800, path="/api/v1")
         return {"status": "created", "role": body.role, "expires_in_seconds": "1800"}
 
     @app.get("/api/v1/local-session")
     def local_session_status(local_session: str | None = Cookie(default=None, alias=_COOKIE)) -> dict[str, str | bool]:
         """Describe an existing HttpOnly session without exposing a credential."""
-        return state.sessions.describe(local_session) or {"authenticated": False}
+        return state.sessions.describe(local_session, state.auth.credentials.credential_active) or {"authenticated": False}
+
+    @app.post("/api/v1/local-session/logout")
+    def local_session_logout(response: Response, local_session: str | None = Cookie(default=None, alias=_COOKIE)) -> dict[str, str]:
+        state.sessions.logout(local_session)
+        response.delete_cookie(_COOKIE, path="/api/v1")
+        return {"status": "logged_out"}
 
     @app.get("/api/v1/system/status")
     def system_status(_identity: str = Depends(viewer)) -> dict[str, Any]:

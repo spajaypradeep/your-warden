@@ -2,7 +2,8 @@
 
 ## Actual results
 
-- `npm test`: **3 files, 7 tests passed** using Vitest 4.1.12.
+- `npm test`: **3 files, 8 tests passed** using Vitest 4.1.12, including local
+  auth-status, demo-session, and logout client route coverage.
 - `npm run typecheck`: passed with `strict: true`.
 - `npm run build`: passed. 2,060 modules transformed; initial JS 370.63 kB /
   111.21 kB gzip, on-demand chart chunk 396.45 kB / 109.18 kB gzip, and CSS

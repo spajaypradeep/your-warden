@@ -59,3 +59,18 @@ surface cannot reach the loopback Vite service (`ERR_CONNECTION_TIMED_OUT`). Do
 not claim visual validation. Run `./start-warden.ps1` on a normal Windows
 workstation, capture the required routes under `docs/dashboard/screenshots/`,
 then update `VISUAL_QA_REPORT.md`.
+
+## Phase 8.1 authentication onboarding
+
+Checkpoint follows Phase 8. The dashboard now uses CLI-provisioned
+digest-only credentials instead of Phase 2 static demo keys. First use is
+`warden auth setup`; issuance, list, revoke, and security logout require an
+existing reviewer credential through a hidden prompt. The API checks the same
+store for session creation and on subsequent cookie requests, so revoked or
+expired credentials fail closed. Normal and `-Demo` launcher state are separate.
+
+Validation: 66 passed, 1 skipped, 1 existing TestClient deprecation warning in
+64.75s; frontend 3 files, 8 passed; strict TypeScript and production build
+passed. Browser validation reached the new login UI, but the previously running
+backend lacked the newly added `/auth/status` route, proving the user must stop
+and restart the launcher before use. No credentials were entered in browser QA.

@@ -59,3 +59,12 @@ on a normal Windows machine. Production would still require a real identity
 provider, TLS, CSRF strategy, durable sessions, rate limits, key rotation,
 independent deployment hardening, browser E2E evidence, and validated Windows
 or container isolation.
+
+## Phase 8.1 update
+
+Authentication onboarding now uses `warden auth` CLI commands and the API's
+shared digest-only credential store. Phase 8.1 focused workflow tests plus the
+existing suite total **66 passed, 1 skipped, 1 warning in 64.75s**; the frontend
+suite totals **8 passed**. A live browser rendered the new login interface, but
+the pre-change backend process must be restarted to expose the new auth routes.
+See `PHASE_8_1_AUTH_ONBOARDING.md`.

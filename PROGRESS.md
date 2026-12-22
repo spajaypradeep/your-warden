@@ -156,3 +156,17 @@
 - Live browser screenshot work is blocked by loopback isolation in this execution
   host. Static responsive/accessibility review is recorded, but no visual or E2E
   success is claimed.
+
+## Milestone 20 — Phase 8.1 local authentication onboarding
+
+- Replaced the dashboard's static-key integration mismatch with a dedicated,
+  CLI-gated digest-only credential store shared by the dashboard API. Bootstrap
+  is one-time, requires explicit local-terminal confirmation, and cannot be
+  performed from an unauthenticated browser.
+- Added `warden auth setup/status/issue/list/revoke/logout`, expiry/revocation
+  enforcement for session-backed requests, browser sign-out, a first-time setup
+  screen, and an isolated `start-warden.ps1 -Demo` Northstar viewer environment.
+- Regression: **66 passed, 1 skipped, 1 warning in 64.75s**; frontend: 3 files,
+  8 passed; strict TypeScript and production build passed. Browser UI rendering
+  was observed, but it was connected to a pre-change backend process and safely
+  showed an API error until restart; no secret was entered.

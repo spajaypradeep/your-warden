@@ -1,5 +1,11 @@
 # Dashboard user guide
 
+For a first start, run `./.venv/Scripts/warden.exe auth setup` in PowerShell,
+copy the one-time reviewer credential displayed there, reload the dashboard,
+choose **Reviewer**, paste it, and select **Connect**. A reviewer can create a
+separate evidence-only account with `warden auth issue --role viewer`. Do not
+put a credential into a file, source code, or browser storage.
+
 Start with Overview to see actual stored verification counts, report count,
 approval states, and boundary limitations. Empty cards mean the local API has
 no evidence; they are not demonstration placeholders.
@@ -25,3 +31,7 @@ The Northstar demonstration remains a CLI-prepared synthetic environment:
 `warden demo full --output-dir .\work\northstar-phase8`. It produces synthetic
 evidence for review but the dashboard deliberately does not import or invent
 that data in an empty API state.
+
+To explore the isolated Northstar experience, stop the normal app and run
+`./start-warden.ps1 -Demo`. The login screen will offer **Explore Demo**. The
+demo is viewer-only and uses a separate local state directory.

@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Approval, ApprovalDetail, Assessment, Diagnostics, Health, Integration, IsolationStatus, Overview, Page, Policy, Profile, Report, Role, SessionStatus, SystemStatus, VerificationResult, VerificationRun, VerificationSummary, Version } from "./types";
+import type { ApiErrorBody, Approval, ApprovalDetail, Assessment, AuthStatus, Diagnostics, Health, Integration, IsolationStatus, Overview, Page, Policy, Profile, Report, Role, SessionStatus, SystemStatus, VerificationResult, VerificationRun, VerificationSummary, Version } from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -51,7 +51,10 @@ export const api = {
   health: () => request<Health>("/health"),
   version: () => request<Version>("/version"),
   session: () => request<SessionStatus>("/local-session"),
+  authStatus: () => request<AuthStatus>("/auth/status"),
   createSession: (role: Role, credential: string) => request<{ status: string; role: Role; expires_in_seconds: string }>("/local-session", { method: "POST", headers: role === "reviewer" ? { "X-Warden-Approval-Key": credential } : { "X-Warden-Client-Key": credential }, body: JSON.stringify({ role }) }),
+  logout: () => request<{ status: string }>("/local-session/logout", { method: "POST" }),
+  demoSession: () => request<{ status: string; role: Role; mode: string }>("/demo-session", { method: "POST" }),
   systemStatus: () => request<SystemStatus>("/system/status"),
   diagnostics: () => request<Diagnostics>("/system/diagnostics"),
   overview: () => request<Overview>("/overview"),

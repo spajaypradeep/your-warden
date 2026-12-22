@@ -5,6 +5,7 @@ export type Json = string | number | boolean | null | Json[] | { [key: string]: 
 export interface ApiErrorBody { error: string; message: string; request_id: string }
 export interface Page<T> { items: T[]; limit: number; offset: number; total: number }
 export interface SessionStatus { authenticated: boolean; identity_id?: string; role?: Role; expires_at?: string }
+export interface AuthStatus { configured: boolean; active_credentials: number; credential_count: number; demo_mode: boolean }
 export interface Health { status: string; bind_recommendation: string; api_version: string }
 export interface Version { product: string; version: string; api_version: string }
 export interface Overview { verification_runs: number; reports: number; approvals: Record<string, number>; audit: Record<string, Json>; limitations: string[] }

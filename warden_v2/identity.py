@@ -107,6 +107,44 @@ class LocalCredentialStore:
         self._write(data)
         return credential_id, token
 
+    def list_credentials(self) -> list[dict[str, object]]:
+        """Return safe credential metadata; plaintext tokens and digests stay private."""
+        now = _utc_now()
+        output: list[dict[str, object]] = []
+        for record in self._read().get("credentials", []):
+            identity = self.identities.get(str(record.get("identity_id", "")))
+            if identity is None:
+                continue
+            expires_at = str(record.get("expires_at", ""))
+            expired = True
+            try:
+                expired = datetime.fromisoformat(expires_at) <= now
+            except ValueError:
+                pass
+            output.append({"credential_id": str(record.get("credential_id", "")), "identity_id": identity.identity_id,
+                           "role": identity.role, "expires_at": expires_at,
+                           "revoked": bool(record.get("revoked", False)), "expired": expired})
+        return output
+
+    def credential_active(self, credential_id: str) -> bool:
+        return any(str(item["credential_id"]) == credential_id and not bool(item["revoked"]) and not bool(item["expired"])
+                   for item in self.list_credentials())
+
+    def authenticate_with_credential(self, token: str | None) -> tuple[Identity, str]:
+        """Authenticate and retain only the non-secret credential identifier."""
+        if not token:
+            raise IdentityError("Missing local credential.")
+        token_digest = self._digest(token)
+        for record in self._read()["credentials"]:
+            if secrets.compare_digest(record["token_digest"], token_digest):
+                if record["revoked"] or datetime.fromisoformat(record["expires_at"]) <= _utc_now():
+                    raise IdentityError("Credential is revoked or expired.")
+                identity = self.identities.get(record["identity_id"])
+                if not identity:
+                    raise IdentityError("Credential refers to an unknown identity.")
+                return identity, str(record["credential_id"])
+        raise IdentityError("Unknown local credential.")
+
     def revoke(self, credential_id: str) -> bool:
         data, changed = self._read(), False
         for record in data["credentials"]:
@@ -118,18 +156,7 @@ class LocalCredentialStore:
         return changed
 
     def _identity_for(self, token: str | None) -> Identity:
-        if not token:
-            raise IdentityError("Missing local credential.")
-        token_digest = self._digest(token)
-        for record in self._read()["credentials"]:
-            if secrets.compare_digest(record["token_digest"], token_digest):
-                if record["revoked"] or datetime.fromisoformat(record["expires_at"]) <= _utc_now():
-                    raise IdentityError("Credential is revoked or expired.")
-                identity = self.identities.get(record["identity_id"])
-                if not identity:
-                    raise IdentityError("Credential refers to an unknown identity.")
-                return identity
-        raise IdentityError("Unknown local credential.")
+        return self.authenticate_with_credential(token)[0]
 
     def authenticate(self, token: str | None, session_id: str) -> TrustedSession:
         identity = self._identity_for(token)

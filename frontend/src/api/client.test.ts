@@ -11,6 +11,14 @@ describe("typed local API client", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/local-session", expect.objectContaining({ credentials: "include" }));
   });
 
+  it("uses only local auth status, demo, and logout routes with cookies", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ configured: true, demo_mode: true }), { status: 200, headers: { "Content-Type": "application/json" } })));
+    vi.stubGlobal("fetch", fetchMock);
+    await api.authStatus(); await api.demoSession(); await api.logout();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/status", "/api/v1/demo-session", "/api/v1/local-session/logout"]);
+    expect(fetchMock.mock.calls.every(([, init]) => (init as RequestInit).credentials === "include")).toBe(true);
+  });
+
   it("normalises backend errors without echoing request bodies", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "request_rejected", message: "Local viewer authentication is required.", request_id: "api_safe" }), { status: 401, headers: { "Content-Type": "application/json" } })));
     try {
