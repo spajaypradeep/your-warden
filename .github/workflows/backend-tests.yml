@@ -22,7 +22,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - run: python -m pip install --upgrade pip
-      # The local PEP 517 backend intentionally has no build-time dependency
-      # resolver, so install the test runner explicitly for CI as well.
-      - run: python -m pip install ".[mcp]" pytest
+      # The local PEP 517 backend deliberately keeps dependency resolution
+      # external; requirements.txt is the complete regression-test environment.
+      - run: python -m pip install -r requirements.txt
       - run: python -m pytest -q
