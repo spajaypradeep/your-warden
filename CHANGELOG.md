@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Prepared repository documentation, contribution and security guidance, issue templates, and validation workflows.
+- Expanded repository hygiene rules for local state, generated evidence, credentials, runtime databases, and build artifacts.
+- Corrected Windows short/long path canonicalization in the synthetic resource-service adapter.
+
 ## 0.7.0 — Phase 7.5 backend foundation
 
 - Added durable approval lifecycle outbox and idempotent audit-chain projection.

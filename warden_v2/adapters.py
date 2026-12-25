@@ -66,8 +66,16 @@ class RealFilesystemAdapter:
         config = self.workspaces.get(workspace_id)
         if not config:
             raise AdapterError("Workspace has no real filesystem adapter configuration.")
-        target = Path(str(arguments.get("path", "")))
-        self._verify_components(config.root, target)
+        # On Windows the child resource service can receive a short (8.3) form
+        # for its configured root while a supplied absolute path resolves to a
+        # long form. Check the configured spelling for a reparse point before
+        # canonicalizing both sides, then compare canonical paths so one
+        # physical directory is not treated as two unrelated workspaces.
+        if self._is_reparse_or_link(config.root):
+            raise AdapterError("Configured workspace root cannot be a link or reparse point.")
+        root = config.root.resolve(strict=False)
+        target = Path(str(arguments.get("path", ""))).resolve(strict=False)
+        self._verify_components(root, target)
         if target.suffix.lower() not in config.allowed_extensions:
             raise AdapterError("File type is not permitted by adapter configuration.")
         flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
